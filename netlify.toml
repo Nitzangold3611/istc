@@ -1,0 +1,129 @@
+[build]
+  publish = "."
+
+# Old Wix URLs -> new pages (keeps old links and Google results working)
+[[redirects]]
+  from = "/blank-1"
+  to = "/rules.html"
+  status = 301
+
+[[redirects]]
+  from = "/awards"
+  to = "/awards.html"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-הפרסים"
+  to = "/awards.html#past-awards"
+  status = 301
+
+[[redirects]]
+  from = "/תחרויות-משנים-קודמות"
+  to = "/archive.html"
+  status = 301
+
+[[redirects]]
+  from = "/semi-finals-2026"
+  to = "/archive.html#y2026"
+  status = 301
+
+[[redirects]]
+  from = "/מוקדמות-2025"
+  to = "/archive.html#y2025"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2025"
+  to = "/archive.html#y2025"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2023"
+  to = "/archive.html#y2024"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2024"
+  to = "/archive.html#y2024"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2022"
+  to = "/archive.html#y2023"
+  status = 301
+
+[[redirects]]
+  from = "/istc2023finals"
+  to = "/archive.html#y2023"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-ארכיון-התחרות"
+  to = "/archive.html#y2023"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2020-1"
+  to = "/archive.html#y2022"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-דוח-מסכם-חצי-גמר"
+  to = "/archive.html#y2022"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-דוח-מסכם-חצי-גמר-1"
+  to = "/archive.html#y2021"
+  status = 301
+
+[[redirects]]
+  from = "/דוח-מסכם-חצי-גמר"
+  to = "/archive.html#y2021"
+  status = 301
+
+[[redirects]]
+  from = "/istc-2020"
+  to = "/archive.html#y2020"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of-מוקדמות-2020"
+  to = "/archive.html#y2020"
+  status = 301
+
+[[redirects]]
+  from = "/copy-of"
+  to = "/"
+  status = 301
+
+# Old PDF links
+[[redirects]]
+  from = "/_files/ugd/5199a8_0c65edcd667b4964bda7567d93049f11.pdf"
+  to = "/assets/docs/istc-2022-qualifiers.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/_files/ugd/5dafb9_78bbd2e8710a45058d86355a5ea3ebba.pdf"
+  to = "/assets/docs/istc-2021-qualifiers.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/_files/ugd/5dafb9_11dc8b7b6d4442e3b58e4e31e403ec1e.pdf"
+  to = "/assets/docs/istc-2021-finals.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/_files/ugd/5dafb9_18793f64e18f494689f1bc84a6934538.pdf"
+  to = "/assets/docs/istc-2020-qualifiers.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/_files/ugd/5dafb9_67ccd8ed84424d398ab5f46cad1a68cc.pdf"
+  to = "/assets/docs/istc-2020-finals.pdf"
+  status = 301
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
