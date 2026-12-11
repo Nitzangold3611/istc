@@ -140,7 +140,7 @@ async def main():
 
         mail = json.load(open(os.path.join(HERE, '.mail-log.json')))
         conf = [m for m in mail if m['path'] == '/emails' and m['body']['to'] == ['dana@example.com']]
-        ok('confirmation email sent to registrant', len(conf) == 1 and 'דנה כהן' in conf[0]['body']['html'], conf[0]['body']['subject'] if conf else '')
+        ok('confirmation email sent to registrant', len(conf) == 1 and 'דנה כהן' in conf[0]['body']['html'] and '<h2>' in conf[0]['body']['html'], conf[0]['body']['subject'] if conf else '')
         ok('admin notified on registration', any(m['body'] and m['body'].get('to') == ['nitzan@example.com'] for m in mail if m['path'] == '/emails'))
 
         # 7. registrants list, export, email, remove
@@ -158,15 +158,54 @@ async def main():
 
         await pg.click('#top-actions >> text=שליחת מייל')
         await pg.fill('#m-subject', 'עדכון לקראת ISTC 2027 – {{שם הצוות}}')
-        await pg.fill('#m-body', 'שלום {{שם ראש הצוות}},\nהמוקדמות מתחילות בקרוב.')
+        area = pg.locator('#m-editor .rte-area')
+        await area.click()
+        await pg.keyboard.type('שלום ')
+        await pg.locator('#m-editor select[title="הכנסת פרט אישי של הנרשם"]').select_option('שם ראש הצוות')
+        await pg.keyboard.type(',')
+        await pg.keyboard.press('Enter')
+        await pg.keyboard.press('Control+b')
+        await pg.keyboard.type('המוקדמות מתחילות בקרוב!')
+        await pg.keyboard.press('Control+b')
+        # image: upload, put it at the top, centered, half size
+        await pg.click('#m-editor >> text=🖼 תמונה')
+        await pg.locator('#m-editor .rte-panel input[type=file]').set_input_files(os.path.join(os.path.dirname(HERE), 'assets/img/competition.jpg'))
+        await expect(pg.locator('#m-editor .rte-panel .note')).to_have_text('התמונה הועלתה')
+        sel = pg.locator('#m-editor .rte-panel select')
+        await sel.nth(0).select_option('top')
+        await sel.nth(1).select_option('center')
+        await sel.nth(2).select_option('300')
+        await pg.locator('#m-editor .rte-panel input[placeholder^="תיאור"]').fill('עמדת בדיקות')
+        await pg.click('#m-editor >> text=הוספת התמונה')
+        first = area.locator(':scope > *').first
+        ok('image inserted at the top', await first.get_attribute('data-img') == '1')
+        await expect(pg.locator('#m-editor .rte-imgbar')).to_be_visible()
+        await pg.locator('#m-editor .rte-imgbar button', has_text='קטן').click()
+        await pg.locator('#m-editor .rte-imgbar button', has_text='↓ למטה').click()
+        ok('image moved down below the text', await area.locator(':scope > *').first.get_attribute('data-img') is None)
+        ok('image resized to small', await area.locator('img').get_attribute('width') == '150')
         await shot(pg, '08-mail-dialog')
+        await pg.click('#m-tab-preview')
+        await expect(pg.locator('#m-preview-note')).to_contain_text('dana@example.com')
+        frame = pg.frame_locator('#m-preview-frame')
+        await expect(frame.locator('body')).to_contain_text('שלום דנה כהן')
+        ok('preview shows personalised email with image', await frame.locator('img[alt="עמדת בדיקות"]').count() == 1)
+        await shot(pg, '08b-mail-preview')
         n_before = len(json.load(open(os.path.join(HERE, '.mail-log.json'))))
         await pg.click('#m-send')
         await expect(pg.locator('#m-status')).to_contain_text('נשלחו 2 מיילים')
         mail = json.load(open(os.path.join(HERE, '.mail-log.json')))[n_before:]
         batch = [m for m in mail if m['path'] == '/emails/batch']
-        personal = batch and sorted(x['subject'] for x in batch[0]['body'])
-        ok('bulk email sent personalised', bool(batch) and len(batch[0]['body']) == 2 and 'עדכון לקראת ISTC 2027 – באג-באסטרס' in personal, str(personal))
+        msgs = batch[0]['body'] if batch else []
+        personal = sorted(x['subject'] for x in msgs)
+        ok('bulk email sent personalised', len(msgs) == 2 and 'עדכון לקראת ISTC 2027 – באג-באסטרס' in personal, str(personal))
+        dana = next((x for x in msgs if x['to'] == ['dana@example.com']), {})
+        html = dana.get('html', '')
+        ok('email html has image with absolute URL', bool(re.search(r'<img[^>]+src="http://localhost:8888/api/file/[^"]+"', html)))
+        ok('email html keeps bold + name', ('<b>' in html or '<strong>' in html or 'font-weight' in html) and 'שלום דנה כהן' in html)
+        ok('email has plain-text version', 'שלום דנה כהן' in dana.get('text', ''))
+        img = await pg.request.get(re.search(r'src="(http://localhost:8888/api/file/[^"]+)"', html).group(1)) if 'api/file' in html else None
+        ok('uploaded image is served', img is not None and img.status == 200 and img.headers['content-type'].startswith('image/'))
         await pg.keyboard.press('Escape')
 
         await pg.locator('table.data tbody tr', has_text='יוסי לוי').locator('button.icon-btn.danger').click()

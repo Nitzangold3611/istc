@@ -419,12 +419,18 @@
       { k: 'intro', l: 'הסבר בראש הטופס', t: 'textarea', rows: 3 },
       { k: 'successMessage', l: 'הודעה אחרי הרשמה', t: 'textarea', rows: 2 },
     ], mark);
-    form.confirmation ||= { enabled: false, subject: '', body: '' };
-    const conf = editor(form.confirmation, [
+    form.confirmation ||= { enabled: false, subject: '', body: '', html: '' };
+    const confHead = editor(form.confirmation, [
       { k: 'enabled', l: 'לשלוח לנרשם מייל אישור (למייל שבשדה מסוג "מייל")', t: 'bool' },
-      { k: 'subject', l: 'נושא המייל' },
-      { k: 'body', l: 'תוכן המייל', t: 'textarea', rows: 6, hint: 'אפשר להכניס פרטי הנרשם עם {{שם השדה}}, למשל {{שם הצוות}}' },
+      { k: 'subject', l: 'נושא המייל', hint: 'אפשר להכניס פרטי הנרשם עם {{שם השדה}}' },
     ], mark);
+    const confBox = h('div');
+    const startHtml = form.confirmation.html ||
+      (form.confirmation.body || '').split(/\n{2,}/).map(par => `<p>${par.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>')}</p>`).join('');
+    const confEd = RichEditor(confBox, { placeholders: placeholdersOf(form), upload: uploadImage, html: startHtml, label: 'תוכן מייל האישור' });
+    if (!form.confirmation.html && startHtml) { form.confirmation.html = confEd.getHTML(); saved = JSON.stringify(form); }
+    confEd.onChange = html => { form.confirmation.html = html; mark(); };
+    const conf = h('div', { class: 'list' }, confHead, h('strong', {}, 'תוכן המייל'), confBox);
 
     const fieldsBox = h('div', { class: 'list' });
     function renderFields() {
@@ -543,37 +549,78 @@
     toast(`יוצאו ${rows.length} נרשמים`);
   }
 
+  // Upload for the email editor: images need an absolute URL to show in email clients
+  async function uploadImage(file) {
+    const r = await api('POST', '/admin/upload', undefined, { body: file, type: file.type, name: file.name });
+    return location.origin + r.url;
+  }
+  const placeholdersOf = form => form.fields.filter(f => !['checkbox', 'checkboxes'].includes(f.type)).map(f => f.label);
+  const loadDraft = year => { try { return JSON.parse(localStorage.getItem(`istc-mail-draft-${year}`) || 'null'); } catch { return null; } };
+  const saveDraft = (year, d) => { try { localStorage.setItem(`istc-mail-draft-${year}`, JSON.stringify(d)); } catch {} };
+
   function openMail(year, form, getRecipients) {
     const dlg = $('#mail-dialog');
     const rec = getRecipients();
     const emailField = form.fields.find(f => f.type === 'email');
     if (!emailField) return toast('בטופס הזה אין שדה מסוג "מייל"', true);
     const withMail = rec.filter(r => r.values[emailField.id]);
+    const ids = withMail.map(r => r.id);
     $('#mail-to').textContent = `המייל יישלח ל-${withMail.length} נרשמים (המסומנים, או כל הרשימה המוצגת אם לא סימנתם)` + (rec.length > withMail.length ? ` · ${rec.length - withMail.length} בלי מייל` : '');
     $('#m-status').textContent = '';
-    const body = $('#m-body');
-    $('#m-chips').innerHTML = '';
-    form.fields.filter(f => !['checkbox', 'checkboxes'].includes(f.type)).forEach(f => $('#m-chips').append(h('button', { type: 'button', class: 'chip', onclick: () => {
-      const ins = `{{${f.label}}}`;
-      const s = body.selectionStart ?? body.value.length;
-      body.value = body.value.slice(0, s) + ins + body.value.slice(body.selectionEnd ?? s);
-      body.focus(); body.selectionStart = body.selectionEnd = s + ins.length;
-    } }, `{{${f.label}}}`)));
+
+    // editor (rebuilt per form so the personal-details menu matches its fields)
+    const draft = loadDraft(year) || {};
+    const box = $('#m-editor');
+    box.innerHTML = '';
+    box.className = '';
+    const ed = RichEditor(box, { placeholders: placeholdersOf(form), upload: uploadImage, html: draft.html || '', label: 'תוכן המייל' });
+    const subject = $('#m-subject');
+    subject.value = draft.subject || '';
+    const keep = () => saveDraft(year, { subject: subject.value, html: ed.getHTML() });
+    ed.onChange = keep;
+    subject.oninput = keep;
+
+    // edit / preview tabs
+    const showPreview = async on => {
+      $('#m-tab-edit').classList.toggle('is-on', !on);
+      $('#m-tab-preview').classList.toggle('is-on', on);
+      box.hidden = on;
+      $('#m-preview').hidden = !on;
+      if (!on) return;
+      $('#m-preview-note').textContent = 'טוען…';
+      try {
+        const p = await api('POST', '/admin/email/preview', { year, subject: subject.value, html: ed.getHTML(), ids });
+        $('#m-preview-note').textContent = `נושא: ${p.subject || '(ללא נושא)'}` + (p.sample ? ` · כך זה ייראה אצל ${p.sample}` : '');
+        $('#m-preview-frame').srcdoc = p.html;
+      } catch (e) { $('#m-preview-note').textContent = e.message; }
+    };
+    $('#m-tab-edit').onclick = () => showPreview(false);
+    $('#m-tab-preview').onclick = () => showPreview(true);
+    showPreview(false);
+
+    const content = () => {
+      const html = ed.getHTML();
+      if (!subject.value.trim() || !html) { toast('יש למלא נושא ותוכן', true); return null; }
+      return { year, subject: subject.value, html, ids };
+    };
     $('#m-test').onclick = async () => {
-      if (!$('#m-subject').value || !body.value) return toast('יש למלא נושא ותוכן', true);
-      try { await api('POST', '/admin/email', { year, subject: $('#m-subject').value, text: body.value, test: S.me.email, ids: withMail.map(r => r.id) }); $('#m-status').textContent = `נשלח מייל בדיקה אל ${S.me.email}`; }
+      const c = content(); if (!c) return;
+      $('#m-status').textContent = 'שולח בדיקה…';
+      try { await api('POST', '/admin/email', { ...c, test: S.me.email }); $('#m-status').textContent = `נשלח מייל בדיקה אל ${S.me.email}`; }
       catch (e) { $('#m-status').textContent = e.message; }
     };
     $('#mail-form').onsubmit = async e => {
       if (e.submitter?.value !== 'send') return;
       e.preventDefault();
+      const c = content(); if (!c) return;
       if (!confirm(`לשלוח את המייל ל-${withMail.length} נרשמים?`)) return;
       $('#m-send').disabled = true;
       $('#m-status').textContent = 'שולח…';
       try {
-        const r = await api('POST', '/admin/email', { year, subject: $('#m-subject').value, text: body.value, ids: withMail.map(x => x.id) });
+        const r = await api('POST', '/admin/email', c);
         $('#m-status').textContent = `נשלחו ${r.sent} מיילים` + (r.failed?.length ? ` · נכשלו ${r.failed.length}` : '');
         toast(`נשלחו ${r.sent} מיילים`);
+        if (!r.failed?.length) saveDraft(year, null);
       } catch (err) { $('#m-status').textContent = err.message; }
       finally { $('#m-send').disabled = false; }
     };

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import defaults from '../../data/default-content.json' with { type: 'json' };
 import { store, listAll } from './lib/store.mjs';
 import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword } from './lib/auth.mjs';
-import { mailReady, sendOne, sendMany, fill } from './lib/mail.mjs';
+import { mailReady, sendOne, sendMany, fill, compose, cleanEmailHtml } from './lib/mail.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -40,6 +40,7 @@ export function defaultForm(year) {
       enabled: true,
       subject: `נרשמתם לתחרות ISTC ${year}`,
       body: `שלום {{name}},\n\nההרשמה שלכם לתחרות ISTC ${year} התקבלה.\nפרטים נוספים יישלחו לקראת התחרות.\n\nבהצלחה,\nצוות ISTC`,
+      html: `<h2>נרשמתם לתחרות ISTC ${year}!</h2><p>שלום {{name}},</p><p>ההרשמה של הצוות <strong>{{team}}</strong> לתחרות ISTC ${year} התקבלה.<br>פרטים נוספים יישלחו לקראת התחרות.</p><p>בהצלחה,<br>צוות ISTC</p>`,
     },
     fields: [
       { id: 'team', label: 'שם הצוות', type: 'text', required: true, placeholder: '', options: [], help: '' },
@@ -85,6 +86,7 @@ function cleanForm(f, year) {
       enabled: Boolean(f.confirmation?.enabled),
       subject: String(f.confirmation?.subject || '').slice(0, 300),
       body: String(f.confirmation?.body || '').slice(0, 10000),
+      html: cleanEmailHtml(String(f.confirmation?.html || '').slice(0, 300000)),
     },
     fields,
     updatedAt: new Date().toISOString(),
@@ -194,7 +196,8 @@ on('POST', '/api/register', async req => {
   // emails (never block the registration on email failure)
   try {
     if (form.confirmation?.enabled && email) {
-      await sendOne({ to: email, subject: fill(form.confirmation.subject, values, form.fields), text: fill(form.confirmation.body, values, form.fields), replyTo: process.env.REPLY_TO });
+      const c = form.confirmation;
+      await sendOne({ to: email, ...compose({ subject: c.subject, html: c.html, text: c.body }, values, form.fields) });
     }
     if (process.env.NOTIFY_EMAIL) {
       const lines = form.fields.map(f => `${f.label}: ${Array.isArray(values[f.id]) ? values[f.id].join(', ') : values[f.id] === true ? 'כן' : values[f.id] === false ? 'לא' : values[f.id]}`);
@@ -293,7 +296,7 @@ on('POST', '/api/admin/forms', async req => {
   if (copyFrom && YEAR_RE.test(String(copyFrom))) {
     const src = await getForm(copyFrom);
     if (src) base = { ...src, title: String(src.title || '').replaceAll(String(copyFrom), String(year)), open: false, closeDate: '',
-      confirmation: { ...src.confirmation, subject: String(src.confirmation?.subject || '').replaceAll(String(copyFrom), String(year)), body: String(src.confirmation?.body || '').replaceAll(String(copyFrom), String(year)) } };
+      confirmation: { ...src.confirmation, subject: String(src.confirmation?.subject || '').replaceAll(String(copyFrom), String(year)), body: String(src.confirmation?.body || '').replaceAll(String(copyFrom), String(year)), html: String(src.confirmation?.html || '').replaceAll(String(copyFrom), String(year)) } };
   }
   const f = cleanForm(base, year);
   await (await store('forms')).setJSON(String(year), f);
@@ -324,21 +327,33 @@ on('POST', '/api/admin/registrations/:year/delete', async (req, { year }) => {
   for (const id of (Array.isArray(ids) ? ids : [])) await s.delete(`${year}/${String(id).replace(/[^\w]/g, '')}`);
   return json({ ok: true });
 }, true);
-on('POST', '/api/admin/email', async req => {
-  const { year, subject, text, ids, test } = await body(req);
-  if (!subject || !text) return fail('יש למלא נושא ותוכן');
+async function emailTargets(year, ids) {
   const form = await getForm(year);
-  if (!form) return fail('טופס לא נמצא');
+  if (!form) throw Object.assign(new Error('טופס לא נמצא'), { status: 400 });
   let regs = await listRegs(year);
   if (Array.isArray(ids) && ids.length) regs = regs.filter(r => ids.includes(r.id));
+  return { form, regs };
+}
+
+on('POST', '/api/admin/email/preview', async req => {
+  const { year, subject, html, text, ids } = await body(req);
+  const { form, regs } = await emailTargets(year, ids);
+  const r = regs[0];
+  const m = compose({ subject: subject || '', html, text }, r?.values || {}, form.fields);
+  return json({ subject: m.subject, html: m.html, sample: r ? emailOf(form, r.values) : '' });
+}, true);
+
+on('POST', '/api/admin/email', async req => {
+  const { year, subject, html, text, ids, test } = await body(req);
+  if (!subject || !(html || text)) return fail('יש למלא נושא ותוכן');
+  const { form, regs } = await emailTargets(year, ids);
   if (test) {
-    const me = test === true ? null : String(test);
-    if (!me || !EMAIL_RE.test(me)) return fail('כתובת לבדיקה לא תקינה');
-    const sample = regs[0]?.values || {};
-    const r = await sendMany([{ to: me, subject: '[בדיקה] ' + fill(subject, sample, form.fields), text: fill(text, sample, form.fields) }]);
-    return json(r);
+    const me = String(test);
+    if (!EMAIL_RE.test(me)) return fail('כתובת לבדיקה לא תקינה');
+    const m = compose({ subject, html, text }, regs[0]?.values || {}, form.fields);
+    try { return json(await sendMany([{ to: me, ...m, subject: '[בדיקה] ' + m.subject }])); } catch (e) { return fail(e.message, 500); }
   }
-  const msgs = regs.map(r => ({ to: emailOf(form, r.values), subject: fill(subject, r.values, form.fields), text: fill(text, r.values, form.fields) }))
+  const msgs = regs.map(r => ({ to: emailOf(form, r.values), ...compose({ subject, html, text }, r.values, form.fields) }))
     .filter(m => EMAIL_RE.test(m.to));
   if (!msgs.length) return fail('אין נמענים עם כתובת מייל');
   try {
@@ -419,6 +434,7 @@ export default async req => {
     return fail('לא נמצא', 404);
   } catch (e) {
     console.error(e);
+    if (e.status) return fail(e.message, e.status);
     return fail(e.message?.includes('SESSION_SECRET') ? e.message : 'שגיאת שרת', 500);
   }
 };

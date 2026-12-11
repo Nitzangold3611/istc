@@ -67,22 +67,33 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <dialog id="mail-dialog" class="dialog">
+  <dialog id="mail-dialog" class="dialog dialog--wide">
     <form method="dialog" id="mail-form">
-      <h2>שליחת מייל לנרשמים</h2>
+      <div class="dialog-head">
+        <h2>שליחת מייל לנרשמים</h2>
+        <button class="icon-btn" value="cancel" formnovalidate aria-label="סגירה">✕</button>
+      </div>
       <p class="note" id="mail-to"></p>
       <div class="field"><label for="m-subject">נושא</label><input id="m-subject" required></div>
-      <div class="field"><label for="m-body">תוכן ההודעה</label><textarea id="m-body" rows="10" required></textarea></div>
-      <div class="note">אפשר להכניס פרטים אישיים של כל נרשם: <span id="m-chips" class="chips"></span></div>
+      <div class="mail-tabs" role="tablist">
+        <button type="button" class="mail-tab is-on" id="m-tab-edit">עריכה</button>
+        <button type="button" class="mail-tab" id="m-tab-preview">תצוגה מקדימה</button>
+      </div>
+      <div id="m-editor"></div>
+      <div id="m-preview" class="mail-preview" hidden>
+        <p class="note" id="m-preview-note"></p>
+        <iframe id="m-preview-frame" title="תצוגה מקדימה של המייל"></iframe>
+      </div>
       <div class="dialog-actions">
         <button class="btn btn--blue" value="send" id="m-send">שליחה</button>
-        <button class="btn btn--outline" value="test" id="m-test" type="button">שליחת בדיקה אליי</button>
+        <button class="btn btn--outline" type="button" id="m-test">שליחת בדיקה אליי</button>
         <button class="btn btn--outline" value="cancel" formnovalidate>ביטול</button>
       </div>
       <p class="form-status" id="m-status"></p>
     </form>
   </dialog>
 
+  <script src="assets/js/rich-editor.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>
 </html>
