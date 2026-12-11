@@ -302,3 +302,15 @@ h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
   .brand-text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Stats: each number centred above its label, three equal columns */
+.stat-card { text-align: center; }
+.stat-row { justify-items: center; }
+.stat-row > div { display: grid; justify-items: center; text-align: center; }
+
+@media (max-width: 900px) {
+  /* Footer: logos (and the block under them) centred on mobile */
+  .footer-grid > div:first-child { text-align: center; }
+  .footer-logos { justify-content: center; }
+  .social { justify-content: center; }
+}
