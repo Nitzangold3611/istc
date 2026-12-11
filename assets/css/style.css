@@ -1,23 +1,24 @@
-/* ISTC – shared base. Each design (theme-a/b/c.css) sets the tokens and its own character. */
+/* ISTC – "ציד באגים" design: soft periwinkle light, glass panels, rounded shapes,
+   and an app window on the home page where visitors catch real bugs. Heebo throughout. */
 :root {
-  --navy: #0d2d5e;        /* ISTC navy */
-  --blue: #1027b8;        /* ITCB royal blue */
-  --orange: #f57a1c;      /* ISTC orange */
-  --gold: #d9a22b;        /* laurel gold */
-  --ink: #0b1a3a;
-  --muted: #56627e;
-  --bg: #ffffff;
-  --surface: #f3f6fc;
-  --card: #ffffff;
-  --line: #dde3ef;
+  --navy: #14206b;        /* deep indigo for headings */
+  --primary: #3346f0;     /* bright royal blue (from the ITCB blue) */
+  --blue: #3346f0;
+  --accent: #ff5f2e;      /* ITCB/ISTC orange – bugs and calls to action */
+  --orange: #ff5f2e;
+  --gold: #e0a52a;        /* laurel gold */
+  --green: #10a36f;       /* caught / passed */
   --red: #e0402a;
-  --green: #0e9f6e;
-  --accent: var(--orange);
-  --primary: var(--blue);
-  --radius: 10px;
-  --radius-lg: 16px;
-  --shadow: 0 1px 2px rgba(13, 45, 94, .06), 0 10px 28px rgba(13, 45, 94, .08);
-  --glow: 0 0 0 2px rgba(16, 39, 184, .18);
+  --ink: #141a3d;
+  --muted: #5b6290;
+  --bg: #f5f6ff;
+  --surface: #ebeefe;
+  --card: rgba(255, 255, 255, .82);
+  --line: #dfe3fb;
+  --radius: 14px;
+  --radius-lg: 24px;
+  --shadow: 0 12px 36px rgba(51, 70, 240, .08);
+  --glow: 0 0 0 4px rgba(51, 70, 240, .14);
   --font: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-display: var(--font);
   --mono: ui-monospace, Menlo, Consolas, monospace;
@@ -216,22 +217,76 @@ fieldset.field legend { font-weight: 500; font-size: .95rem; margin-bottom: 6px;
 .reg-closed, .reg-done { text-align: center; justify-items: center; }
 .reg-done .done-icon { width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--green) 14%, #fff); color: var(--green); display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
 
-/* ---------- Design switcher (preview only) ---------- */
-.theme-switch {
-  position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 100; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
-  background: #fff; border: 1px solid #d5dbe8; border-radius: 14px; padding: 8px; box-shadow: 0 12px 40px rgba(13, 45, 94, .22);
-  font-family: "Heebo", system-ui, sans-serif; font-size: 14px; max-width: calc(100vw - 32px);
-}
-.theme-switch span { font-weight: 700; color: #0d2d5e; padding: 0 6px; }
-.theme-switch button { font: inherit; font-weight: 600; border: 1px solid #d5dbe8; background: #f5f7fb; color: #0b1a3a; border-radius: 9px; padding: 8px 12px; cursor: pointer; min-height: 40px; }
-.theme-switch button[aria-pressed="true"] { background: #0d2d5e; border-color: #0d2d5e; color: #fff; }
+/* ---------- Design: bug hunt ---------- */
+h1 { font-weight: 900; font-size: clamp(2.4rem, 5.4vw, 4.2rem); letter-spacing: -.025em; }
+h2 { font-weight: 800; }
+.btn { border-radius: 14px; }
+.btn--primary { box-shadow: 0 10px 24px rgba(255, 95, 46, .3); }
+.site-header { background: rgba(245, 246, 255, .8); border-bottom-color: transparent; box-shadow: 0 1px 0 var(--line); }
+.card, .contact, .stat-card, .sponsor, .prize, .year { background: var(--card); backdrop-filter: blur(8px); border-color: rgba(255, 255, 255, .9); box-shadow: 0 12px 36px rgba(51, 70, 240, .08); }
+.grid-bg { background: transparent; }
+.section--white { background: #fff; }
+
+/* Hero: soft aurora behind the copy and the bug window */
+.hero { background:
+  radial-gradient(40% 55% at 85% 20%, rgba(51, 70, 240, .16), transparent 70%),
+  radial-gradient(35% 50% at 10% 80%, rgba(255, 95, 46, .14), transparent 70%), var(--bg); }
+.hero-prize { background: #fff; border-radius: var(--radius); padding: 14px 18px; box-shadow: 0 8px 24px rgba(51, 70, 240, .08); }
+.hero-final strong { color: var(--primary); }
+
+/* Bug hunt window */
+.bh { position: relative; background: #fff; border-radius: var(--radius-lg); box-shadow: 0 30px 70px rgba(20, 32, 107, .18); overflow: hidden; height: 400px; user-select: none; }
+.bh-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: #f1f3fd; direction: ltr; }
+.bh-bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff6159; }
+.bh-bar i:nth-child(2) { background: #ffbe2f; }
+.bh-bar i:nth-child(3) { background: #2acb43; }
+.bh-bar span { margin-inline-start: 14px; background: #fff; border-radius: 8px; padding: 3px 14px; font-size: .78rem; color: var(--muted); }
+.bh-app { padding: 18px 22px; display: grid; gap: 12px; }
+.bh-sk { background: #edf0fb; border-radius: 8px; height: 12px; }
+.bh-sk--nav { height: 18px; width: 40%; }
+.bh-sk--h { height: 26px; width: 70%; background: #dfe4fb; }
+.bh-sk--short { width: 50%; }
+.bh-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bh-sk--card { height: 84px; border-radius: 12px; }
+.bh-sk--btn { height: 38px; width: 34%; border-radius: 10px; background: #d9defb; }
+.bh-bugs { position: absolute; inset: 44px 0 52px; }
+.bh-bug { position: absolute; width: 34px; height: 34px; padding: 0; border: 0; background: none; color: var(--accent); cursor: crosshair; }
+.bh-bug svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgba(255, 95, 46, .35)); }
+.bh-bug:hover svg { transform: scale(1.15); }
+.bh-bug.is-caught { cursor: default; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; animation: bh-pop .35s ease; }
+@keyframes bh-pop { from { transform: translate(-50%, -50%) scale(1.6); } }
+.bh-score { position: absolute; inset: auto 0 0; padding: 12px 18px; background: #f7f8ff; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+.bh-score b { color: var(--accent); font-size: 1.05rem; }
+.bh-done { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: rgba(255, 255, 255, .94); padding: 24px; }
+.bh-done strong { font-size: 1.6rem; font-weight: 900; color: var(--navy); }
+
+/* Sections */
+.rounds li { background: #fff; border-radius: var(--radius); box-shadow: 0 4px 14px rgba(51, 70, 240, .06); }
+.runlog { background: var(--card); border-radius: var(--radius-lg); padding: 8px 24px; box-shadow: 0 12px 36px rgba(51, 70, 240, .08); }
+.runlog li:last-child { border-bottom: 0; }
+.stat-num.is-bugs { color: var(--accent); }
+.stat-num { color: var(--primary); }
+.site-footer { background: #fff; }
+h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+
+/* Background bugs: a fixed layer under the content; section fills are translucent so they show through */
+.bg-bugs { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bg-bugs span { position: absolute; top: 0; left: 0; color: var(--accent); opacity: .3; will-change: transform; }
+.bg-bugs svg { width: 100%; height: 100%; display: block; }
+.section--white { background: rgba(255, 255, 255, .5); }
+.hero { background:
+  radial-gradient(40% 55% at 85% 20%, rgba(51, 70, 240, .16), transparent 70%),
+  radial-gradient(35% 50% at 10% 80%, rgba(255, 95, 46, .14), transparent 70%); }
+.site-footer { background: rgba(255, 255, 255, .7); }
+
+/* Inner pages share the hero's light */
+.page-hero { background:
+  radial-gradient(40% 80% at 85% 0%, rgba(51, 70, 240, .14), transparent 70%),
+  radial-gradient(30% 70% at 10% 100%, rgba(255, 95, 46, .10), transparent 70%); border-bottom: 0; }
+.page-hero h1 { font-weight: 900; }
+.notice { background: var(--card); }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 700px) {
-  .theme-switch { inset-inline: 8px; bottom: 8px; padding: 5px; gap: 4px; flex-wrap: nowrap; font-size: 12px; justify-content: center; }
-  .theme-switch span { display: none; }
-  .theme-switch button { padding: 6px 8px; min-height: 36px; white-space: nowrap; }
-}
 @media (max-width: 900px) {
   .hero-inner, .split, .contact, .stats-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-visual { min-height: 320px; }

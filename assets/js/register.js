@@ -29,7 +29,7 @@
   }
 
   function closed(title, text) {
-    box.innerHTML = `<div class="card reg-card reg-closed"><span class="eyebrow">registration.status = closed</span><h2>${esc(title)}</h2><p>${esc(text)}</p>
+    box.innerHTML = `<div class="card reg-card reg-closed"><h2>${esc(title)}</h2><p>${esc(text)}</p>
       <a class="btn btn--outline" href="index.html">חזרה לדף הבית</a></div>`;
   }
 
@@ -45,7 +45,7 @@
     if (!f.open) return closed('ההרשמה סגורה', 'ההרשמה לתחרות בשנה זו הסתיימה או עדיין לא נפתחה.');
     box.innerHTML = `
       <form class="card reg-card" novalidate>
-        <span class="eyebrow">register(${esc(f.year)})</span>
+        
         ${f.intro ? `<p class="reg-intro">${esc(f.intro).replace(/\n/g, '<br>')}</p>` : ''}
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="reg-fields">${f.fields.map(field).join('')}</div>
@@ -81,7 +81,7 @@
           }
           throw new Error(data.error || 'שגיאה בשליחה');
         }
-        box.innerHTML = `<div class="card reg-card reg-done"><div class="done-icon" aria-hidden="true">✓</div><span class="eyebrow">status: 201 created</span>
+        box.innerHTML = `<div class="card reg-card reg-done"><div class="done-icon" aria-hidden="true">✓</div>
           <h2>נרשמתם בהצלחה!</h2><p>${esc(data.message || 'ההרשמה התקבלה.')}</p><a class="btn btn--outline" href="index.html">חזרה לדף הבית</a></div>`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {

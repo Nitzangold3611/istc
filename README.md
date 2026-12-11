@@ -12,6 +12,9 @@
 | `data/default-content.json` | תוכן ברירת המחדל של האתר (לפני שמירה ראשונה מהניהול) |
 | `netlify/functions/api.mjs` | ה-API: תוכן, טפסים, נרשמים, מיילים, העלאת קבצים, משתמשים |
 | `assets/js/site.js` | מציג את התוכן בדפים הציבוריים |
+| `assets/js/hero.js` | משחק "ציד באגים" בראש דף הבית |
+| `assets/js/bg-bugs.js` | כמה באגים שזזים לאט ברקע, מאחורי התוכן |
+| `assets/css/style.css` | העיצוב ("ציד באגים": בהיר, פאנלים שקופים, Heebo, הלוגואים של ISTC ו-ITCB) |
 | `assets/js/admin.js` | אזור הניהול |
 | `assets/js/rich-editor.js` | עורך המיילים העשיר |
 | `tools/build_pages.py` | בונה מחדש את שלד הדפים (תפריט, פוטר). להריץ אחרי שינוי בתפריט |

@@ -110,7 +110,7 @@ async def main():
         ok('map section shown', await pub.locator('#map iframe').count() == 1)
         vsrc = await pub.locator('#video iframe').get_attribute('src') if await pub.locator('#video iframe').count() else ''
         ok('home shows YouTube video', 'youtube-nocookie.com/embed/XgoCh1SdQVU' in vsrc, vsrc)
-        reg_btn = pub.locator('.hero a.btn--primary')
+        reg_btn = pub.locator('.hero-copy a.btn--primary')
         ok('registration button shown', await reg_btn.count() == 1 and '2027' in (await reg_btn.get_attribute('href')))
         ok('registration link in nav', await pub.locator('.nav a[data-reg]').count() == 1)
         await shot(pub, '04-public-home')

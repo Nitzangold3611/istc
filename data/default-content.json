@@ -7,8 +7,7 @@
     "prizeLabel": "הפרס הראשון:",
     "prizeText": "טיסה, אירוח והשתתפות בכנס Agile Testing Days בגרמניה",
     "finalDate": "21.06.2026",
-    "finalLabel": "גמר התחרות",
-    "badgeImage": "assets/img/10th-anniversary.png"
+    "finalLabel": "גמר התחרות"
   },
   "registration": {
     "open": false,
