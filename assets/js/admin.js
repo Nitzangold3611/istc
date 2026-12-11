@@ -686,10 +686,40 @@
     const list = await api('GET', '/admin/users');
     const tbody = h('tbody', {}, ...list.map(u => h('tr', {},
       h('td', { class: 'mono' }, u.email), h('td', {}, u.name || ''), h('td', { class: 'nowrap' }, fmtDate(u.createdAt)),
-      h('td', {}, u.email === S.me.email ? h('span', { class: 'note' }, 'את/ה') : h('button', { class: 'icon-btn danger', title: 'מחיקה', onclick: async () => {
-        if (!confirm(`למחוק את המשתמש ${u.email}?`)) return;
-        try { await api('DELETE', `/admin/users/${encodeURIComponent(u.email)}`); toast('המשתמש נמחק'); route(); } catch (e) { toast(e.message, true); }
-      } }, '✕')))));
+      h('td', { class: 'nowrap' }, u.email === S.me.email ? h('span', { class: 'note' }, 'את/ה') : [
+        h('button', { class: 'btn btn--outline btn-sm', onclick: () => resetPassword(u) }, 'איפוס סיסמה'), ' ',
+        h('button', { class: 'icon-btn danger', title: 'מחיקה', style: 'display:inline-grid;vertical-align:middle', onclick: async () => {
+          if (!confirm(`למחוק את המשתמש ${u.email}?`)) return;
+          try { await api('DELETE', `/admin/users/${encodeURIComponent(u.email)}`); toast('המשתמש נמחק'); route(); } catch (e) { toast(e.message, true); }
+        } }, '✕')]))));
+    const resetBox = h('div', { class: 'card reset-box', hidden: true });
+    function resetPassword(u) {
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      const rnd = crypto.getRandomValues(new Uint32Array(12));
+      const gen = 'Istc-' + [...rnd].map(n => abc[n % abc.length]).join('');
+      const input = h('input', { type: 'text', value: gen, dir: 'ltr', autocomplete: 'off' });
+      const status = h('p', { class: 'note' });
+      resetBox.innerHTML = '';
+      resetBox.append(
+        h('h3', {}, `איפוס סיסמה ל-${u.email}`),
+        h('p', { class: 'note' }, 'הצעתי סיסמה אקראית, ואפשר לשנות אותה. אחרי האיפוס המשתמש ינותק מכל המכשירים ויצטרך להיכנס עם הסיסמה החדשה.'),
+        field('סיסמה חדשה (8 תווים לפחות)', input),
+        h('div', { class: 'dialog-actions' },
+          h('button', { class: 'btn btn--blue', onclick: async () => {
+            try {
+              await api('POST', `/admin/users/${encodeURIComponent(u.email)}/password`, { password: input.value });
+              status.textContent = '';
+              status.append('✓ הסיסמה אופסה. שלחו למשתמש את הסיסמה החדשה ',
+                h('button', { class: 'btn btn--outline btn-sm', onclick: () => navigator.clipboard?.writeText(input.value).then(() => toast('הסיסמה הועתקה')) }, 'העתקת הסיסמה'));
+              toast('הסיסמה אופסה');
+            } catch (e) { status.textContent = e.message; }
+          } }, 'איפוס'),
+          h('button', { class: 'btn btn--outline', onclick: () => { resetBox.hidden = true; } }, 'סגירה')),
+        status);
+      resetBox.hidden = false;
+      resetBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus(); input.select();
+    }
     const nu = { email: '', name: '', password: '' };
     const add = editor(nu, [{ k: 'email', l: 'מייל', ltr: true }, { k: 'name', l: 'שם' }, { k: 'password', l: 'סיסמה ראשונית (8 תווים לפחות)', ltr: true }], () => {});
     const pw = { current: '', password: '' };
@@ -698,6 +728,7 @@
       field('סיסמה חדשה', h('input', { type: 'password', autocomplete: 'new-password', dir: 'ltr', oninput: e => pw.password = e.target.value })));
     view.append(
       h('div', { class: 'table-wrap' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, h('th', {}, 'מייל'), h('th', {}, 'שם'), h('th', {}, 'נוצר'), h('th', {}, ''))), tbody)),
+      resetBox,
       panel('הוספת משתמש', 'לשלוח לו את הסיסמה בנפרד', h('div', { class: 'list' }, add, h('button', { class: 'btn btn--blue', style: 'justify-self:start', onclick: async () => {
         try { await api('POST', '/admin/users', nu); toast('המשתמש נוסף'); route(); } catch (e) { toast(e.message, true); }
       } }, 'הוספה')), true),

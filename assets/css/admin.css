@@ -166,3 +166,6 @@ table.data input[type=checkbox] { width: 17px; height: 17px; accent-color: var(-
 .test-row label { font-weight: 500; font-size: .92rem; }
 .test-row input { flex: 1 1 220px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; background: #fff; }
 .video-preview { height: auto; aspect-ratio: 16 / 9; max-width: 560px; }
+
+.reset-box { padding: 20px 22px; display: grid; gap: 12px; border-color: #cfdcff; background: #f8faff; }
+.reset-box h3 { margin: 0; }

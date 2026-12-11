@@ -28,8 +28,11 @@ export function checkPassword(pw, stored) {
 const b64 = s => Buffer.from(s).toString('base64url');
 const sign = data => crypto.createHmac('sha256', secret()).update(data).digest('base64url');
 
-export function makeSession(email) {
-  const payload = b64(JSON.stringify({ email, exp: Math.floor(Date.now() / 1000) + WEEK }));
+// pv = short fingerprint of the password hash: changing/resetting the password ends old sessions
+export const passwordVersion = hash => crypto.createHash('sha256').update(String(hash || '')).digest('base64url').slice(0, 12);
+
+export function makeSession(email, hash) {
+  const payload = b64(JSON.stringify({ email, pv: passwordVersion(hash), exp: Math.floor(Date.now() / 1000) + WEEK }));
   return `${payload}.${sign(payload)}`;
 }
 

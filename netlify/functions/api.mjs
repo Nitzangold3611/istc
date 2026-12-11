@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import defaults from '../../data/default-content.json' with { type: 'json' };
 import { store, listAll } from './lib/store.mjs';
-import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword } from './lib/auth.mjs';
+import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword, passwordVersion } from './lib/auth.mjs';
 import { mailReady, sendOne, sendMany, fill, compose, cleanEmailHtml } from './lib/mail.mjs';
 
 export const config = { path: '/api/*' };
@@ -246,7 +246,7 @@ on('POST', '/api/admin/login', async req => {
     await new Promise(r => setTimeout(r, 600));
     return fail('מייל או סיסמה שגויים', 401);
   }
-  return json({ ok: true, email: user.email, name: user.name }, 200, { 'Set-Cookie': sessionCookie(makeSession(user.email), req) });
+  return json({ ok: true, email: user.email, name: user.name }, 200, { 'Set-Cookie': sessionCookie(makeSession(user.email, user.hash), req) });
 });
 on('POST', '/api/admin/logout', async () => json({ ok: true }, 200, { 'Set-Cookie': clearCookie() }));
 on('GET', '/api/admin/me', async (req, p, user) => json({ email: user.email, name: user.name, mail: mailReady(), mailFrom: process.env.MAIL_FROM || '', notify: process.env.NOTIFY_EMAIL || '' }), true);
@@ -408,7 +408,17 @@ on('POST', '/api/admin/password', async (req, p, user) => {
   const { current, password } = await body(req);
   if (!checkPassword(String(current || ''), user.hash)) return fail('הסיסמה הנוכחית שגויה');
   if (String(password || '').length < 8) return fail('סיסמה של 8 תווים לפחות');
-  await saveUser({ email: user.email, password });
+  const u = await saveUser({ email: user.email, password });
+  // own sessions on other devices end; this browser gets a fresh cookie
+  return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(makeSession(u.email, u.hash), req) });
+}, true);
+on('POST', '/api/admin/users/:email/password', async (req, { email }, user) => {
+  const target = String(email).toLowerCase();
+  if (target === user.email) return fail('לשינוי הסיסמה שלך השתמשו בטופס "שינוי הסיסמה שלי"');
+  if (!(await getUser(target))) return fail('משתמש לא נמצא', 404);
+  const { password } = await body(req);
+  if (String(password || '').length < 8) return fail('סיסמה של 8 תווים לפחות');
+  await saveUser({ email: target, password });
   return json({ ok: true });
 }, true);
 
@@ -426,7 +436,7 @@ export default async req => {
       if (r.admin) {
         const s = readSession(req);
         user = s && await getUser(s.email);
-        if (!user) return fail('נדרשת התחברות', 401);
+        if (!user || s.pv !== passwordVersion(user.hash)) return fail('נדרשת התחברות', 401);
         if (req.method !== 'GET' && req.headers.get('x-requested-with') !== 'istc-admin') return fail('בקשה לא מורשית', 403);
       }
       return await r.handler(req, params, user);
