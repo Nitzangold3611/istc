@@ -127,19 +127,23 @@ HOME = '''    <section class="hero">
       <div class="container split" id="about-content"></div>
     </section>
 
-    <section class="section grid-bg" id="schedule">
+    <section class="section grid-bg video-section" id="video" hidden>
+      <div class="container" id="video-content"></div>
+    </section>
+
+    <section class="section section--white" id="schedule">
       <div class="container" id="schedule-content"></div>
     </section>
 
-    <section class="section section--white" id="results">
+    <section class="section grid-bg" id="results">
       <div class="container" id="stats-content"></div>
     </section>
 
-    <section class="section grid-bg" id="sponsors">
+    <section class="section section--white" id="sponsors">
       <div class="container" id="sponsors-content"></div>
     </section>
 
-    <section class="section section--white" id="contact">
+    <section class="section grid-bg" id="contact">
       <div class="container">
         <div class="card contact">
           <div class="contact-visual">
@@ -159,7 +163,7 @@ HOME = '''    <section class="hero">
       </div>
     </section>
 
-    <section class="section grid-bg map-section" id="map" hidden></section>'''
+    <section class="section section--white map-section" id="map" hidden></section>'''
 
 RULES = page_hero('כללי התחרות', '') + '''
     <section class="section section--white">

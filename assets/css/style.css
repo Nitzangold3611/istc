@@ -324,3 +324,6 @@ fieldset.field legend { font-weight: 500; font-size: .95rem; margin-bottom: 6px;
 .reg-closed, .reg-done { text-align: center; justify-items: center; }
 .reg-done .done-icon { width: 64px; height: 64px; border-radius: 50%; background: #e7f7ee; color: var(--green); display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
 .note { color: var(--muted); font-size: .9rem; margin: 0; }
+
+/* ---------- Home video ---------- */
+.video--home { max-width: 960px; margin: 0 auto; box-shadow: 0 20px 50px rgba(15,37,87,.16); border: 1px solid var(--line); }

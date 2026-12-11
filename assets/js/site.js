@@ -53,6 +53,31 @@
       ${a.image ? `<img src="${esc(safeUrl(a.image))}" alt="" loading="lazy" width="1600" height="1200">` : ''}`);
   }
 
+  // YouTube id from any link form: watch?v=, youtu.be/, shorts/, embed/, live/ or a bare id
+  function ytId(v) {
+    v = String(v || '').trim();
+    if (/^[\w-]{11}$/.test(v)) return v;
+    try {
+      const u = new URL(v);
+      if (/youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12);
+      if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0, 11);
+      const m = u.pathname.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/);
+      return m ? m[1] : '';
+    } catch { return ''; }
+  }
+
+  function video(v) {
+    const sec = $('video');
+    const id = ytId(v?.url);
+    if (!sec) return;
+    sec.hidden = !id;
+    if (!id) return;
+    set('video-content', `
+      <div class="section-head"><span class="eyebrow">video.play()</span><h2>${esc(v.title || 'ISTC בווידאו')}</h2>${v.subtitle ? `<p>${md(v.subtitle)}</p>` : ''}</div>
+      <div class="video video--home"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(v.title || 'ISTC')}" loading="lazy"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`);
+  }
+
   function schedule(s) {
     set('schedule-content', `
       <div class="section-head"><span class="eyebrow">schedule.run()</span><h2>${esc(s.title)}</h2></div>
@@ -158,7 +183,7 @@
 
   function archive(a) {
     pageHero(a.title, a.subtitle);
-    const yt = v => { const m = String(v).match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})/); return m ? m[1] : ''; };
+    const yt = ytId;
     set('archive-content', `<div class="years">${a.years.map(y => `
       <article class="card year" id="y${esc(y.year)}">
         <div class="year-label">ISTC ${esc(y.year)}${y.subtitle ? `<small>${esc(y.subtitle)}</small>` : ''}</div>
@@ -201,7 +226,7 @@
     const page = document.body.dataset.page;
     nav(c);
     footer(c.footer);
-    if (page === 'home') { hero(c); about(c.about); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); contact(c.contact); }
+    if (page === 'home') { hero(c); about(c.about); video(c.video); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); contact(c.contact); }
     if (page === 'rules') rules(c.rules);
     if (page === 'awards') awards(c.awards);
     if (page === 'archive') archive(c.archive);

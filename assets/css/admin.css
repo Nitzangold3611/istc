@@ -161,3 +161,8 @@ table.data input[type=checkbox] { width: 17px; height: 17px; accent-color: var(-
 .mail-preview { display: grid; gap: 8px; }
 .mail-preview iframe { width: 100%; height: 56vh; border: 1px solid var(--line); border-radius: 12px; background: #f6f8fc; }
 @media (max-width: 700px) { .rte-panel-grid, .rte-panel-grid--2 { grid-template-columns: 1fr; } }
+
+.test-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #f8faff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.test-row label { font-weight: 500; font-size: .92rem; }
+.test-row input { flex: 1 1 220px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; background: #fff; }
+.video-preview { height: auto; aspect-ratio: 16 / 9; max-width: 560px; }

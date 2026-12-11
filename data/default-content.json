@@ -21,9 +21,18 @@
     "intro": "אל תפספסו את אתגר הבדיקות האולטימטיבי שיאפשר לכם למצות את כישוריכם בתנאים קיצוניים. מנוסים או חדשים בתחום הבדיקות? השתתפו בתחרות הבדיקות, ואולי אתם תהיו הבודקים הטובים בישראל. במסגרת התחרות תתבקשו לבדוק מוצר חדש במסגרת זמן מוגבלת.",
     "roundsTitle": "שלבי המוקדמות יתקיימו בשלושה סבבים:",
     "rounds": [
-      { "date": "12.04", "text": "ביום ראשון 12 באפריל 17:30-21:00 באופן מקוון (זום)" },
-      { "date": "15.04", "text": "ביום רביעי 15 באפריל 17:30-21:00 באופן מקוון (זום)" },
-      { "date": "17.04", "text": "ביום שישי 17 באפריל 08:30-12:00 באופן מקוון (זום)" }
+      {
+        "date": "12.04",
+        "text": "ביום ראשון 12 באפריל 17:30-21:00 באופן מקוון (זום)"
+      },
+      {
+        "date": "15.04",
+        "text": "ביום רביעי 15 באפריל 17:30-21:00 באופן מקוון (זום)"
+      },
+      {
+        "date": "17.04",
+        "text": "ביום שישי 17 באפריל 08:30-12:00 באופן מקוון (זום)"
+      }
     ],
     "paragraphs": [
       "במסגרת התחרות הצוותים יתבקשו לבדוק מוצר תוך 3 שעות.",
@@ -32,40 +41,137 @@
     ],
     "image": "assets/img/competition.jpg"
   },
+  "video": {
+    "title": "ISTC בווידאו",
+    "subtitle": "",
+    "url": ""
+  },
   "schedule": {
     "title": "לוחות זמנים",
     "items": [
-      { "status": "DONE", "date": "15 במרץ, 2026", "time": "", "text": "מועד אחרון להרשמה" },
-      { "status": "CLOSED", "date": "12 באפריל, 2026", "time": "17:30-21:00", "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה" },
-      { "status": "CLOSED", "date": "15 באפריל, 2026", "time": "17:30-21:00", "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה" },
-      { "status": "CLOSED", "date": "17 באפריל, 2026", "time": "08:30-12:00", "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה" },
-      { "status": "FINAL", "date": "21 ביוני, 2026", "time": "17:30-20:30", "text": "שלב הגמר" },
-      { "status": "RESULTS", "date": "24 ביוני, 2026", "time": "15:00", "text": "הכרזת הזוכים" }
+      {
+        "status": "DONE",
+        "date": "15 במרץ, 2026",
+        "time": "",
+        "text": "מועד אחרון להרשמה"
+      },
+      {
+        "status": "CLOSED",
+        "date": "12 באפריל, 2026",
+        "time": "17:30-21:00",
+        "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה"
+      },
+      {
+        "status": "CLOSED",
+        "date": "15 באפריל, 2026",
+        "time": "17:30-21:00",
+        "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה"
+      },
+      {
+        "status": "CLOSED",
+        "date": "17 באפריל, 2026",
+        "time": "08:30-12:00",
+        "text": "שלבי המוקדמות – און-ליין · ההרשמה סגורה"
+      },
+      {
+        "status": "FINAL",
+        "date": "21 ביוני, 2026",
+        "time": "17:30-20:30",
+        "text": "שלב הגמר"
+      },
+      {
+        "status": "RESULTS",
+        "date": "24 ביוני, 2026",
+        "time": "15:00",
+        "text": "הכרזת הזוכים"
+      }
     ]
   },
   "stats": {
     "title": "התחרות במספרים",
     "cards": [
-      { "title": "סיכום גמר ISTC 2025", "hours": "2.5", "teams": "5", "bugs": "64", "link": "archive.html#y2025", "linkText": "לדוח המסכם" },
-      { "title": "סיכום חצי גמר ISTC 2026", "hours": "3", "teams": "21", "bugs": "174", "link": "archive.html#y2026", "linkText": "לדוח המסכם" }
+      {
+        "title": "סיכום גמר ISTC 2025",
+        "hours": "2.5",
+        "teams": "5",
+        "bugs": "64",
+        "link": "archive.html#y2025",
+        "linkText": "לדוח המסכם"
+      },
+      {
+        "title": "סיכום חצי גמר ISTC 2026",
+        "hours": "3",
+        "teams": "21",
+        "bugs": "174",
+        "link": "archive.html#y2026",
+        "linkText": "לדוח המסכם"
+      }
     ]
   },
   "sponsors": {
     "title": "נותני החסות",
     "subtitle": "ממשיכים להוביל את התעשייה",
     "items": [
-      { "name": "ITCB – Israeli Testing Certification Board", "url": "http://www.itcb.org.il", "logo": "assets/logos/itcb.png" },
-      { "name": "ג'ון ברייס", "url": "https://www.johnbryce.co.il/", "logo": "assets/logos/john-bryce.png" },
-      { "name": "Jam", "url": "https://jam.dev/", "logo": "assets/logos/jam.jpeg" },
-      { "name": "CloudBeat", "url": "https://www.cloudbeat.io/", "logo": "assets/logos/cloudbeat.png" },
-      { "name": "SpiraTest", "url": "http://www.inflectra.com/SpiraTest/", "logo": "assets/logos/spiratest.png" },
-      { "name": "Inflectra", "url": "https://www.inflectra.com/", "logo": "assets/logos/inflectra.png" },
-      { "name": "IPC", "url": "https://ipc.co.il/our-courses/software-testing/", "logo": "assets/logos/ipc.png" },
-      { "name": "Ness", "url": "https://www.ness-tech.co.il/careers/?word=%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%A6%D7%99%D7%94", "logo": "assets/logos/ness.png" },
-      { "name": "PractiTest", "url": "https://www.practitest.com/", "logo": "assets/logos/practitest.png" },
-      { "name": "Testing & Automation GeekWeek – Matrix", "url": "https://www.matrix.co.il/Pages/default.aspx", "logo": "assets/logos/geekweek.png" },
-      { "name": "מועדון פרקטי AI", "url": "https://practice-ai.co.il/", "logo": "assets/logos/practice-ai.png" },
-      { "name": "עתיד האוטומציה", "url": "https://atidcollege.co.il/", "logo": "assets/logos/atid.png" }
+      {
+        "name": "ITCB – Israeli Testing Certification Board",
+        "url": "http://www.itcb.org.il",
+        "logo": "assets/logos/itcb.png"
+      },
+      {
+        "name": "ג'ון ברייס",
+        "url": "https://www.johnbryce.co.il/",
+        "logo": "assets/logos/john-bryce.png"
+      },
+      {
+        "name": "Jam",
+        "url": "https://jam.dev/",
+        "logo": "assets/logos/jam.jpeg"
+      },
+      {
+        "name": "CloudBeat",
+        "url": "https://www.cloudbeat.io/",
+        "logo": "assets/logos/cloudbeat.png"
+      },
+      {
+        "name": "SpiraTest",
+        "url": "http://www.inflectra.com/SpiraTest/",
+        "logo": "assets/logos/spiratest.png"
+      },
+      {
+        "name": "Inflectra",
+        "url": "https://www.inflectra.com/",
+        "logo": "assets/logos/inflectra.png"
+      },
+      {
+        "name": "IPC",
+        "url": "https://ipc.co.il/our-courses/software-testing/",
+        "logo": "assets/logos/ipc.png"
+      },
+      {
+        "name": "Ness",
+        "url": "https://www.ness-tech.co.il/careers/?word=%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%A6%D7%99%D7%94",
+        "logo": "assets/logos/ness.png"
+      },
+      {
+        "name": "PractiTest",
+        "url": "https://www.practitest.com/",
+        "logo": "assets/logos/practitest.png"
+      },
+      {
+        "name": "Testing & Automation GeekWeek – Matrix",
+        "url": "https://www.matrix.co.il/Pages/default.aspx",
+        "logo": "assets/logos/geekweek.png"
+      },
+      {
+        "name": "מועדון פרקטי AI",
+        "url": "https://practice-ai.co.il/",
+        "logo": "assets/logos/practice-ai.png"
+      },
+      {
+        "name": "עתיד האוטומציה",
+        "url": "https://atidcollege.co.il/",
+        "logo": "assets/logos/atid.png"
+      }
     ]
   },
   "contact": {
@@ -89,9 +195,18 @@
     "sectionTitle": "מבנה התחרות",
     "intro": "במסגרת התחרות תתבקשו לבדוק מוצר חדש במסגרת זמן מוגבלת. התחרות פתוחה לבודקים מנוסים ולחדשים בתחום הבדיקות.",
     "items": [
-      { "label": "שלב המוקדמות:", "text": "שלושה סבבים מקוונים (זום) – 12, 15 ו-17 באפריל 2026. במסגרת התחרות הצוותים יתבקשו לבדוק מוצר תוך 3 שעות." },
-      { "label": "שלב הגמר:", "text": "21 ביוני 2026 במלון דניאל, במסגרת שבוע ה-GEEKWEEK." },
-      { "label": "הכרזת הזוכים:", "text": "24 ביוני 2026." }
+      {
+        "label": "שלב המוקדמות:",
+        "text": "שלושה סבבים מקוונים (זום) – 12, 15 ו-17 באפריל 2026. במסגרת התחרות הצוותים יתבקשו לבדוק מוצר תוך 3 שעות."
+      },
+      {
+        "label": "שלב הגמר:",
+        "text": "21 ביוני 2026 במלון דניאל, במסגרת שבוע ה-GEEKWEEK."
+      },
+      {
+        "label": "הכרזת הזוכים:",
+        "text": "24 ביוני 2026."
+      }
     ],
     "docTitle": "תקנון התחרות המלא",
     "pdf": "",
@@ -101,29 +216,169 @@
     "title": "הפרסים",
     "subtitle": "ISTC 2026 – פרסים לשלושת הצוותים המובילים",
     "places": [
-      { "place": 1, "title": "מקום ראשון", "items": ["טיסה, אירוח והשתתפות בכנס ATD (Agile Testing Days) בנירנברג, גרמניה", "קורס AI Toolbox בחסות משותפת עם ITCB ועתיד האוטומציה"] },
-      { "place": 2, "title": "מקום שני", "items": ["קורס מקצועי מטעם ג'ון ברייס", "קורס AI Toolbox מטעם עתיד האוטומציה"] },
-      { "place": 3, "title": "מקום שלישי", "items": ["קורס מקצועי", "מנוי למועדון פרקטי AI – בחסות ג'ון ברייס ופרקטי AI"] }
+      {
+        "place": 1,
+        "title": "מקום ראשון",
+        "items": [
+          "טיסה, אירוח והשתתפות בכנס ATD (Agile Testing Days) בנירנברג, גרמניה",
+          "קורס AI Toolbox בחסות משותפת עם ITCB ועתיד האוטומציה"
+        ]
+      },
+      {
+        "place": 2,
+        "title": "מקום שני",
+        "items": [
+          "קורס מקצועי מטעם ג'ון ברייס",
+          "קורס AI Toolbox מטעם עתיד האוטומציה"
+        ]
+      },
+      {
+        "place": 3,
+        "title": "מקום שלישי",
+        "items": [
+          "קורס מקצועי",
+          "מנוי למועדון פרקטי AI – בחסות ג'ון ברייס ופרקטי AI"
+        ]
+      }
     ],
     "image": "assets/img/awards-2026.png",
     "pastTitle": "פרסי התחרות – ISTC 2023",
     "past": [
-      { "place": 1, "title": "הפרס לצוות הזוכה במקום הראשון", "items": ["טיסה, אירוח והשתתפות ביומיים של [כנס Agile Testing Days 2023](https://agiletestingdays.com/) שמתקיים בפוטסדאם, גרמניה בנובמבר 2022."] },
-      { "place": 2, "title": "פרס למקום השני", "items": ["קורס מקצועי (עד 40 שעות) ו-Apple Airpods pro בחסות מכללת ג'ון ברייס."] },
-      { "place": 3, "title": "פרס למקום השלישי", "items": ["קורס מקצועי (עד 40 שעות) בחסות מכללת ג'ון ברייס."] }
+      {
+        "place": 1,
+        "title": "הפרס לצוות הזוכה במקום הראשון",
+        "items": [
+          "טיסה, אירוח והשתתפות ביומיים של [כנס Agile Testing Days 2023](https://agiletestingdays.com/) שמתקיים בפוטסדאם, גרמניה בנובמבר 2022."
+        ]
+      },
+      {
+        "place": 2,
+        "title": "פרס למקום השני",
+        "items": [
+          "קורס מקצועי (עד 40 שעות) ו-Apple Airpods pro בחסות מכללת ג'ון ברייס."
+        ]
+      },
+      {
+        "place": 3,
+        "title": "פרס למקום השלישי",
+        "items": [
+          "קורס מקצועי (עד 40 שעות) בחסות מכללת ג'ון ברייס."
+        ]
+      }
     ]
   },
   "archive": {
     "title": "ארכיון התחרות",
     "subtitle": "דוחות מסכמים של שלבי המוקדמות והגמר מכל שנות התחרות",
     "years": [
-      { "year": "2026", "subtitle": "העונה העשירית", "note": "חצי הגמר: 3 שעות · 21 צוותי בדיקות · 174 תקלות", "video": "", "reports": [ { "label": "דוח חצי גמר", "url": "" } ] },
-      { "year": "2025", "subtitle": "", "note": "הגמר: 2.5 שעות · 5 צוותי בדיקות · 64 תקלות", "video": "", "reports": [ { "label": "דוח מוקדמות", "url": "" }, { "label": "דוח גמר", "url": "" } ] },
-      { "year": "2024", "subtitle": "", "note": "", "video": "", "reports": [ { "label": "דוח מוקדמות", "url": "" }, { "label": "דוח גמר", "url": "" } ] },
-      { "year": "2023", "subtitle": "", "note": "", "video": "XgoCh1SdQVU", "reports": [ { "label": "דוח מוקדמות", "url": "" }, { "label": "דוח גמר", "url": "" } ] },
-      { "year": "2022", "subtitle": "", "note": "", "video": "", "reports": [ { "label": "דוח מוקדמות", "url": "assets/docs/istc-2022-qualifiers.pdf" }, { "label": "דוח גמר", "url": "" } ] },
-      { "year": "2021", "subtitle": "", "note": "", "video": "", "reports": [ { "label": "דוח מוקדמות", "url": "assets/docs/istc-2021-qualifiers.pdf" }, { "label": "דוח גמר", "url": "assets/docs/istc-2021-finals.pdf" } ] },
-      { "year": "2020", "subtitle": "", "note": "", "video": "", "reports": [ { "label": "דוח מוקדמות", "url": "assets/docs/istc-2020-qualifiers.pdf" }, { "label": "דוח גמר", "url": "assets/docs/istc-2020-finals.pdf" } ] }
+      {
+        "year": "2026",
+        "subtitle": "העונה העשירית",
+        "note": "חצי הגמר: 3 שעות · 21 צוותי בדיקות · 174 תקלות",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח חצי גמר",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "year": "2025",
+        "subtitle": "",
+        "note": "הגמר: 2.5 שעות · 5 צוותי בדיקות · 64 תקלות",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": ""
+          },
+          {
+            "label": "דוח גמר",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "year": "2024",
+        "subtitle": "",
+        "note": "",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": ""
+          },
+          {
+            "label": "דוח גמר",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "year": "2023",
+        "subtitle": "",
+        "note": "",
+        "video": "XgoCh1SdQVU",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": ""
+          },
+          {
+            "label": "דוח גמר",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "year": "2022",
+        "subtitle": "",
+        "note": "",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": "assets/docs/istc-2022-qualifiers.pdf"
+          },
+          {
+            "label": "דוח גמר",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "year": "2021",
+        "subtitle": "",
+        "note": "",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": "assets/docs/istc-2021-qualifiers.pdf"
+          },
+          {
+            "label": "דוח גמר",
+            "url": "assets/docs/istc-2021-finals.pdf"
+          }
+        ]
+      },
+      {
+        "year": "2020",
+        "subtitle": "",
+        "note": "",
+        "video": "",
+        "reports": [
+          {
+            "label": "דוח מוקדמות",
+            "url": "assets/docs/istc-2020-qualifiers.pdf"
+          },
+          {
+            "label": "דוח גמר",
+            "url": "assets/docs/istc-2020-finals.pdf"
+          }
+        ]
+      }
     ]
   }
 }

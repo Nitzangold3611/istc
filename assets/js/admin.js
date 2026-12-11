@@ -246,6 +246,7 @@
           item: [{ k: 'date', l: 'תאריך קצר (למשל 12.04)', ltr: true }, { k: 'text', l: 'תיאור', t: 'md', rows: 2 }] },
         { k: 'paragraphs', l: 'פסקאות נוספות', t: 'strings', itemName: 'פסקה' },
         { k: 'image', l: 'תמונה', t: 'image' }]],
+      ['video', 'סרטון בדף הבית', 'קישור מיוטיוב, מופיע אחרי "התחרות"', null],
       ['schedule', 'לוחות זמנים', 'רשימת השלבים והתאריכים', [
         { k: 'title', l: 'כותרת' },
         { k: 'items', l: 'שלבים', t: 'list', itemName: 'שלב', title: 'text', add: { status: 'OPEN', date: '', time: '', text: '' },
@@ -317,6 +318,7 @@
       let body;
       if (key === 'registration') body = registrationEditor(S.content.registration, onChange);
       else if (key === 'contact') body = contactEditor(S.content.contact, onChange);
+      else if (key === 'video') body = videoEditor(S.content.video, onChange);
       else body = editor(S.content[key], specs, onChange);
       view.append(panel(title, sub, body, tab !== 'home' || idx === 0));
     });
@@ -340,6 +342,39 @@
       { k: 'closedText', l: 'טקסט כשההרשמה סגורה' },
     ], () => { onChange(); refresh(); });
     return h('div', { class: 'list' }, ed, status);
+  }
+
+  function ytId(v) {
+    v = String(v || '').trim();
+    if (/^[\w-]{11}$/.test(v)) return v;
+    try {
+      const u = new URL(v);
+      if (/youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12);
+      if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0, 11);
+      const m = u.pathname.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/);
+      return m ? m[1] : '';
+    } catch { return ''; }
+  }
+
+  function videoEditor(v, onChange) {
+    const frame = h('iframe', { title: 'תצוגת הסרטון', allowfullscreen: true });
+    const note = h('p', { class: 'note' });
+    const wrap = h('div', { class: 'map-preview video-preview' }, frame);
+    let t;
+    const upd = () => {
+      const id = ytId(v.url);
+      wrap.hidden = !id;
+      if (id) { const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0`; if (frame.src !== src) frame.src = src; }
+      note.textContent = !v.url ? 'אין קישור: החלק של הסרטון לא מוצג בדף הבית.'
+        : id ? '✓ הסרטון יוצג בדף הבית אחרי החלק "התחרות".' : '⚠️ לא זיהיתי קישור יוטיוב. הדביקו קישור כמו https://www.youtube.com/watch?v=…';
+    };
+    upd();
+    const ed = editor(v, [
+      { k: 'url', l: 'קישור לסרטון ביוטיוב', ltr: true, hint: 'עובד עם קישור רגיל, קישור שיתוף (youtu.be) או Shorts' },
+      { k: 'title', l: 'כותרת' },
+      { k: 'subtitle', l: 'טקסט מתחת לכותרת (לא חובה)', t: 'md' },
+    ], k => { onChange(); if (k === 'url') { clearTimeout(t); t = setTimeout(upd, 400); } });
+    return h('div', { class: 'list' }, ed, note, wrap);
   }
 
   function contactEditor(c, onChange) {
@@ -603,10 +638,15 @@
       if (!subject.value.trim() || !html) { toast('יש למלא נושא ותוכן', true); return null; }
       return { year, subject: subject.value, html, ids };
     };
+    const testTo = $('#m-test-to');
+    try { testTo.value = localStorage.getItem('istc-mail-test-to') || S.me.email; } catch { testTo.value = S.me.email; }
     $('#m-test').onclick = async () => {
       const c = content(); if (!c) return;
+      const to = testTo.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { toast('כתובת לבדיקה לא תקינה', true); testTo.focus(); return; }
+      try { localStorage.setItem('istc-mail-test-to', to); } catch {}
       $('#m-status').textContent = 'שולח בדיקה…';
-      try { await api('POST', '/admin/email', { ...c, test: S.me.email }); $('#m-status').textContent = `נשלח מייל בדיקה אל ${S.me.email}`; }
+      try { await api('POST', '/admin/email', { ...c, test: to }); $('#m-status').textContent = `נשלח מייל בדיקה אל ${to}`; }
       catch (e) { $('#m-status').textContent = e.message; }
     };
     $('#mail-form').onsubmit = async e => {
