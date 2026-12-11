@@ -11,7 +11,7 @@ if (toggle && nav) {
 // Footer year
 document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 
-// Contact form (Netlify Forms) – submit without leaving the page
+// Contact form → /api/contact (saved in the admin, alert by email)
 const form = document.querySelector('form[name="contact"]');
 if (form) {
   const status = form.querySelector('.form-status');
@@ -19,18 +19,21 @@ if (form) {
     e.preventDefault();
     status.classList.remove('is-error');
     status.textContent = 'שולח...';
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
     try {
-      const res = await fetch('/', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form)).toString(),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if (!res.ok) throw new Error(res.status);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'שגיאה');
       form.reset();
-      status.textContent = 'ההודעה נשלחה בהצלחה';
+      status.textContent = 'ההודעה נשלחה בהצלחה, נחזור אליכם בהקדם.';
     } catch (err) {
       status.classList.add('is-error');
-      status.textContent = 'אירעה שגיאה בשליחה, נסו שוב מאוחר יותר.';
-    }
+      status.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : 'אירעה שגיאה בשליחה, נסו שוב מאוחר יותר.';
+    } finally { btn.disabled = false; }
   });
 }

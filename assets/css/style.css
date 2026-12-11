@@ -20,6 +20,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
   margin: 0;
@@ -168,6 +169,7 @@ p { margin: 0 0 1em; }
 .runlog .status { font-family: var(--mono); font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-align: center; direction: ltr; }
 .status--done { background: #e7f7ee; color: var(--green); }
 .status--final { background: #fff3e8; color: #c2410c; }
+.status--open { background: #e8efff; color: var(--blue); }
 .runlog .when { font-weight: 700; color: var(--navy); }
 .runlog .when small { display: block; font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: .82rem; }
 .runlog .what { color: var(--ink); }
@@ -286,3 +288,39 @@ p { margin: 0 0 1em; }
   .contact-visual { min-height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Contact details & map ---------- */
+.contact-details { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+.contact-details li { display: flex; gap: 10px; align-items: baseline; }
+.contact-details .mono { display: inline-block; min-width: 40px; margin: 0; color: var(--muted); font-size: .8rem; }
+.map-head { text-align: center; margin-bottom: 26px; }
+.map-head h2 { margin-bottom: .2em; }
+.map-head p { color: var(--muted); margin: 0; }
+.map-frame { overflow: hidden; height: 380px; padding: 0; }
+.map-frame iframe { width: 100%; height: 100%; border: 0; display: block; filter: saturate(.85); }
+.map-link { text-align: center; margin: 14px 0 0; font-weight: 500; }
+.hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.pdf-frame { width: 100%; height: 78vh; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+
+/* ---------- Registration page ---------- */
+.reg-wrap { max-width: 760px; }
+.reg-card { padding: clamp(24px, 4vw, 44px); display: grid; gap: 16px; }
+.reg-card .eyebrow { justify-self: start; }
+.reg-intro { color: var(--muted); margin: 0; }
+.reg-fields { display: grid; gap: 16px; }
+.field select { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: #fafbfe; }
+.field select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29,78,216,.12); }
+fieldset.field { border: 0; padding: 0; margin: 0; }
+fieldset.field legend { font-weight: 500; font-size: .95rem; margin-bottom: 6px; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { display: inline-flex; align-items: center; gap: 8px; background: #fafbfe; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 400 !important; margin: 0 !important; }
+.choice:has(input:checked) { border-color: var(--blue); background: #eef3ff; }
+.choice input { width: 18px; height: 18px; accent-color: var(--blue); }
+.choice--single { display: flex; }
+.req { color: var(--red); margin-inline-start: 3px; }
+.help { display: block; color: var(--muted); font-size: .85rem; margin: -2px 0 6px; }
+.err { display: block; color: var(--red); font-size: .85rem; min-height: 0; }
+.has-error input, .has-error textarea, .has-error select, .has-error .choice { border-color: var(--red) !important; }
+.reg-closed, .reg-done { text-align: center; justify-items: center; }
+.reg-done .done-icon { width: 64px; height: 64px; border-radius: 50%; background: #e7f7ee; color: var(--green); display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
+.note { color: var(--muted); font-size: .9rem; margin: 0; }

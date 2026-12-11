@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול האתר | ISTC</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+
+  <!-- Login -->
+  <section id="login-view" class="login grid-bg" hidden>
+    <form class="card login-card" id="login-form">
+      <img src="assets/img/istc-logo.png" alt="ISTC" width="72" height="72">
+      <h1>ניהול אתר ISTC</h1>
+      <div class="field"><label for="l-email">מייל</label><input id="l-email" name="email" type="email" required autocomplete="username" dir="ltr"></div>
+      <div class="field"><label for="l-pw">סיסמה</label><input id="l-pw" name="password" type="password" required autocomplete="current-password" dir="ltr"></div>
+      <button class="btn btn--blue" type="submit">כניסה</button>
+      <p class="form-status is-error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="app-view" class="admin-app" hidden>
+    <aside class="side">
+      <a class="side-brand" href="index.html" target="_blank" rel="noopener">
+        <img src="assets/img/istc-logo.png" alt="" width="40" height="40">
+        <span>ISTC<small>ניהול האתר</small></span>
+      </a>
+      <nav class="side-nav" id="side-nav">
+        <p class="side-group">תוכן האתר</p>
+        <a href="#home" data-tab="home">דף הבית</a>
+        <a href="#rules" data-tab="rules">כללי התחרות</a>
+        <a href="#awards" data-tab="awards">הפרסים</a>
+        <a href="#archive" data-tab="archive">ארכיון</a>
+        <p class="side-group">הרשמה</p>
+        <a href="#forms" data-tab="forms">טפסי הרשמה</a>
+        <a href="#registrants" data-tab="registrants">נרשמים</a>
+        <p class="side-group">כללי</p>
+        <a href="#messages" data-tab="messages">פניות מהאתר</a>
+        <a href="#users" data-tab="users">משתמשים</a>
+      </nav>
+      <div class="side-foot">
+        <span id="me-email" class="mono"></span>
+        <button class="link-btn" id="logout">יציאה</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <button class="nav-toggle admin-menu" id="admin-menu" aria-label="תפריט">☰</button>
+        <h1 id="view-title">דף הבית</h1>
+        <div class="top-actions" id="top-actions"></div>
+      </header>
+      <div id="mail-warning" class="banner" hidden>
+        שליחת מיילים עדיין לא מוגדרת. כדי לשלוח אישורי הרשמה ומיילים לנרשמים יש להגדיר ב-Netlify את <span class="mono">RESEND_API_KEY</span> ו-<span class="mono">MAIL_FROM</span>.
+      </div>
+      <div id="view" class="view"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="mail-dialog" class="dialog">
+    <form method="dialog" id="mail-form">
+      <h2>שליחת מייל לנרשמים</h2>
+      <p class="note" id="mail-to"></p>
+      <div class="field"><label for="m-subject">נושא</label><input id="m-subject" required></div>
+      <div class="field"><label for="m-body">תוכן ההודעה</label><textarea id="m-body" rows="10" required></textarea></div>
+      <div class="note">אפשר להכניס פרטים אישיים של כל נרשם: <span id="m-chips" class="chips"></span></div>
+      <div class="dialog-actions">
+        <button class="btn btn--blue" value="send" id="m-send">שליחה</button>
+        <button class="btn btn--outline" value="test" id="m-test" type="button">שליחת בדיקה אליי</button>
+        <button class="btn btn--outline" value="cancel" formnovalidate>ביטול</button>
+      </div>
+      <p class="form-status" id="m-status"></p>
+    </form>
+  </dialog>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,6 +1,20 @@
 [build]
   publish = "."
 
+[functions]
+  node_bundler = "esbuild"
+
+# Pretty URLs for the admin and registration pages
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/register"
+  to = "/register.html"
+  status = 200
+
 # Old Wix URLs -> new pages (keeps old links and Google results working)
 [[redirects]]
   from = "/blank-1"
@@ -122,6 +136,18 @@
   from = "/_files/ugd/5dafb9_67ccd8ed84424d398ab5f46cad1a68cc.pdf"
   to = "/assets/docs/istc-2020-finals.pdf"
   status = 301
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
 
 [[headers]]
   for = "/assets/*"
