@@ -291,7 +291,9 @@ h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
   .hero-inner, .split, .contact, .stats-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-visual { min-height: 320px; }
   .podium { grid-template-columns: minmax(0, 1fr); }
-  .prize--1 { order: -1; }
+  .prize--1 { order: 1; }
+  .prize--2 { order: 2; }
+  .prize--3 { order: 3; }
   .year { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .runlog li { grid-template-columns: 84px minmax(0, 1fr); }
   .runlog li .what { grid-column: 1 / -1; }
