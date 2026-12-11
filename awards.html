@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -37,17 +37,18 @@
 
   <main>
     <section class="page-hero">
+      <canvas data-code-bg="light" aria-hidden="true"></canvas>
       <div class="container">
         <h1>הפרסים</h1>
         <p>ISTC 2026 – פרסים לשלושת הצוותים המובילים</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section--white">
       <div class="container">
         <div class="podium">
           <article class="prize prize--3">
-            <div class="medal" aria-hidden="true">🥉</div>
+            <div class="place">#3</div>
             <h3>מקום שלישי</h3>
             <ul>
               <li>קורס מקצועי</li>
@@ -55,7 +56,7 @@
             </ul>
           </article>
           <article class="prize prize--1">
-            <div class="medal" aria-hidden="true">🥇</div>
+            <div class="place">#1</div>
             <h3>מקום ראשון</h3>
             <ul>
               <li>טיסה, אירוח והשתתפות בכנס ATD (Agile Testing Days) בנירנברג, גרמניה</li>
@@ -63,7 +64,7 @@
             </ul>
           </article>
           <article class="prize prize--2">
-            <div class="medal" aria-hidden="true">🥈</div>
+            <div class="place">#2</div>
             <h3>מקום שני</h3>
             <ul>
               <li>קורס מקצועי מטעם ג'ון ברייס</li>
@@ -75,25 +76,25 @@
       </div>
     </section>
 
-    <section class="section section--soft" id="past-awards">
+    <section class="section grid-bg" id="past-awards">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">מהארכיון</span>
+          <span class="eyebrow">archive.awards(2023)</span>
           <h2>פרסי התחרות – ISTC 2023</h2>
         </div>
         <div class="podium">
           <article class="prize prize--3">
-            <div class="medal" aria-hidden="true">🥉</div>
+            <div class="place">#3</div>
             <h3>פרס למקום השלישי</h3>
             <p>קורס מקצועי (עד 40 שעות) בחסות מכללת ג'ון ברייס.</p>
           </article>
           <article class="prize prize--1">
-            <div class="medal" aria-hidden="true">🥇</div>
+            <div class="place">#1</div>
             <h3>הפרס לצוות הזוכה במקום הראשון</h3>
             <p>טיסה, אירוח והשתתפות ביומיים של <a href="https://agiletestingdays.com/" target="_blank" rel="noopener">כנס Agile Testing Days 2023</a> שמתקיים בפוטסדאם, גרמניה בנובמבר 2022.</p>
           </article>
           <article class="prize prize--2">
-            <div class="medal" aria-hidden="true">🥈</div>
+            <div class="place">#2</div>
             <h3>פרס למקום השני</h3>
             <p>קורס מקצועי (עד 40 שעות) ו-Apple Airpods pro בחסות מכללת ג'ון ברייס.</p>
           </article>
@@ -136,5 +137,6 @@
     <div class="container copyright">© <span data-year>2026</span> ISTC – Israeli Software Testing Cup · ITCB</div>
   </footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/code-bg.js"></script>
 </body>
 </html>

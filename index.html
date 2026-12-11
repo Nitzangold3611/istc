@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -37,16 +37,21 @@
 
   <main>
     <section class="hero">
+      <canvas data-code-bg aria-hidden="true"></canvas>
       <div class="container hero-inner">
         <div>
           <h1>ISTC – <span class="accent">אתגר אולטימטיבי</span> למקצועני בדיקות QA</h1>
           <p class="lead">ב-12 באפריל 2026 זה מתחיל… ISTC 2026</p>
-          <div class="hero-prize">
-            <span class="icon" aria-hidden="true">🏆</span>
-            <div><strong>הפרס הראשון:</strong> טיסה, אירוח והשתתפות בכנס Agile Testing Days בגרמניה</div>
+          <div class="terminal">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>istc-2026 — prizes</span></div>
+            <div class="terminal-body">
+              <div class="cmd"><b>$</b> istc prizes --place 1</div>
+              <p><strong>הפרס הראשון:</strong> טיסה, אירוח והשתתפות בכנס Agile Testing Days בגרמניה</p>
+            </div>
           </div>
           <div class="hero-actions">
             <span class="btn is-disabled" aria-disabled="true">ההרשמה הסתיימה</span>
+            <a class="btn btn--blue" href="#results">התחרות במספרים</a>
             <div class="hero-final"><strong>21.06.2026</strong><span>גמר התחרות</span></div>
           </div>
         </div>
@@ -56,16 +61,17 @@
       </div>
     </section>
 
-    <section class="section" id="about">
+    <section class="section section--white" id="about">
       <div class="container split">
         <div>
+          <span class="eyebrow">about.competition</span>
           <h2>התחרות</h2>
           <p>אל תפספסו את אתגר הבדיקות האולטימטיבי שיאפשר לכם למצות את כישוריכם בתנאים קיצוניים. מנוסים או חדשים בתחום הבדיקות? השתתפו בתחרות הבדיקות, ואולי אתם תהיו הבודקים הטובים בישראל. במסגרת התחרות תתבקשו לבדוק מוצר חדש במסגרת זמן מוגבלת.</p>
           <p><strong>שלבי המוקדמות יתקיימו בשלושה סבבים:</strong></p>
           <ul class="rounds">
-            <li>ביום ראשון 12 באפריל 17:30-21:00 באופן מקוון (זום)</li>
-            <li>ביום רביעי 15 באפריל 17:30-21:00 באופן מקוון (זום)</li>
-            <li>ביום שישי 17 באפריל 08:30-12:00 באופן מקוון (זום)</li>
+            <li><span class="mono">12.04</span>ביום ראשון 12 באפריל 17:30-21:00 באופן מקוון (זום)</li>
+            <li><span class="mono">15.04</span>ביום רביעי 15 באפריל 17:30-21:00 באופן מקוון (זום)</li>
+            <li><span class="mono">17.04</span>ביום שישי 17 באפריל 08:30-12:00 באופן מקוון (זום)</li>
           </ul>
           <p>במסגרת התחרות הצוותים יתבקשו לבדוק מוצר תוך 3 שעות.</p>
           <p>שלב הגמר יתקיים במלון דניאל במסגרת שבוע ה-GEEKWEEK בתאריך 21 ביוני 2026.</p>
@@ -75,55 +81,61 @@
       </div>
     </section>
 
-    <section class="section section--soft" id="schedule">
+    <section class="section grid-bg" id="schedule">
       <div class="container">
         <div class="section-head">
+          <span class="eyebrow">schedule.run()</span>
           <h2>לוחות זמנים</h2>
         </div>
-        <ol class="timeline">
-          <li><div class="timeline-card"><span class="when">15 במרץ, 2026</span><span class="what">מועד אחרון להרשמה</span></div></li>
-          <li><div class="timeline-card"><span class="when">12 באפריל, 2026 (17:30-21:00)</span><span class="what">שלבי המוקדמות – און-ליין</span><span class="tag">ההרשמה סגורה</span></div></li>
-          <li><div class="timeline-card"><span class="when">15 באפריל, 2026 (17:30-21:00)</span><span class="what">שלבי המוקדמות – און-ליין</span><span class="tag">ההרשמה סגורה</span></div></li>
-          <li><div class="timeline-card"><span class="when">17 באפריל, 2026 (08:30-12:00)</span><span class="what">שלבי המוקדמות – און-ליין</span><span class="tag">ההרשמה סגורה</span></div></li>
-          <li class="is-final"><div class="timeline-card"><span class="when">21 ביוני, 2026 (17:30-20:30)</span><span class="what">שלב הגמר</span></div></li>
-          <li class="is-final"><div class="timeline-card"><span class="when">24 ביוני, 2026 (15:00)</span><span class="what">הכרזת הזוכים</span></div></li>
-        </ol>
+        <div class="card runlog">
+          <div class="runlog-head"><span>istc-2026 · schedule</span><b>6 steps</b></div>
+          <ol>
+            <li><span class="status status--done">DONE</span><div class="when">15 במרץ, 2026</div><div class="what">מועד אחרון להרשמה</div></li>
+            <li><span class="status status--done">CLOSED</span><div class="when">12 באפריל, 2026<small>17:30-21:00</small></div><div class="what">שלבי המוקדמות – און-ליין · ההרשמה סגורה</div></li>
+            <li><span class="status status--done">CLOSED</span><div class="when">15 באפריל, 2026<small>17:30-21:00</small></div><div class="what">שלבי המוקדמות – און-ליין · ההרשמה סגורה</div></li>
+            <li><span class="status status--done">CLOSED</span><div class="when">17 באפריל, 2026<small>08:30-12:00</small></div><div class="what">שלבי המוקדמות – און-ליין · ההרשמה סגורה</div></li>
+            <li><span class="status status--final">FINAL</span><div class="when">21 ביוני, 2026<small>17:30-20:30</small></div><div class="what">שלב הגמר</div></li>
+            <li><span class="status status--final">RESULTS</span><div class="when">24 ביוני, 2026<small>15:00</small></div><div class="what">הכרזת הזוכים</div></li>
+          </ol>
+        </div>
       </div>
     </section>
 
-    <section class="section section--navy" id="results">
+    <section class="section section--white" id="results">
       <div class="container">
         <div class="section-head">
+          <span class="eyebrow">test.report()</span>
           <h2>התחרות במספרים</h2>
         </div>
         <div class="stats-grid">
-          <div class="stat-card">
+          <div class="card stat-card">
             <h3>סיכום גמר ISTC 2025</h3>
             <div class="stat-row">
               <div><div class="stat-num">2.5</div><div class="stat-label">שעות</div></div>
               <div><div class="stat-num">5</div><div class="stat-label">צוותי בדיקות</div></div>
-              <div><div class="stat-num">64</div><div class="stat-label">תקלות</div></div>
+              <div><div class="stat-num is-bugs">64</div><div class="stat-label">תקלות</div></div>
             </div>
-            <a class="btn btn--light" href="archive.html#y2025">לדוח המסכם</a>
+            <a class="btn btn--outline" href="archive.html#y2025">לדוח המסכם</a>
           </div>
-          <div class="stat-card">
+          <div class="card stat-card">
             <h3>סיכום חצי גמר ISTC 2026</h3>
             <div class="stat-row">
               <div><div class="stat-num">3</div><div class="stat-label">שעות</div></div>
               <div><div class="stat-num">21</div><div class="stat-label">צוותי בדיקות</div></div>
-              <div><div class="stat-num">174</div><div class="stat-label">תקלות</div></div>
+              <div><div class="stat-num is-bugs">174</div><div class="stat-label">תקלות</div></div>
             </div>
-            <a class="btn btn--light" href="archive.html#y2026">לדוח המסכם</a>
+            <a class="btn btn--outline" href="archive.html#y2026">לדוח המסכם</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="sponsors">
+    <section class="section grid-bg" id="sponsors">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">ממשיכים להוביל את התעשייה</span>
+          <span class="eyebrow">sponsors.list()</span>
           <h2>נותני החסות</h2>
+          <p>ממשיכים להוביל את התעשייה</p>
         </div>
         <div class="sponsors">
           <a class="sponsor" href="http://www.itcb.org.il" target="_blank" rel="noopener" title="ITCB – Israeli Testing Certification Board"><img src="assets/logos/itcb.png" alt="ITCB – Israeli Testing Certification Board"></a>
@@ -142,10 +154,12 @@
       </div>
     </section>
 
-    <section class="section section--soft" id="contact">
+    <section class="section section--white" id="contact">
       <div class="container">
-        <div class="contact">
+        <div class="card contact">
           <div class="contact-visual">
+            <canvas data-code-bg="light" aria-hidden="true"></canvas>
+            <span class="mono">$ istc contact --new</span>
             <h2>צור קשר</h2>
             <p>יש לכם שאלה על התחרות? כתבו לנו ונחזור אליכם.</p>
           </div>
@@ -156,7 +170,7 @@
             <div class="field"><label for="f-email">דואר אלקטרוני</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
             <div class="field"><label for="f-subject">נושא</label><input id="f-subject" name="subject" type="text"></div>
             <div class="field"><label for="f-msg">ההודעה</label><textarea id="f-msg" name="message" placeholder="ההודעה..." required></textarea></div>
-            <button class="btn btn--primary" type="submit">שלח</button>
+            <button class="btn btn--blue" type="submit">שלח</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -198,5 +212,6 @@
     <div class="container copyright">© <span data-year>2026</span> ISTC – Israeli Software Testing Cup · ITCB</div>
   </footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/code-bg.js"></script>
 </body>
 </html>

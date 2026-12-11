@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -37,39 +37,40 @@
 
   <main>
     <section class="page-hero">
+      <canvas data-code-bg="light" aria-hidden="true"></canvas>
       <div class="container">
         <h1>ארכיון התחרות</h1>
         <p>דוחות מסכמים של שלבי המוקדמות והגמר מכל שנות התחרות</p>
       </div>
     </section>
 
-    <section class="section section--soft">
+    <section class="section grid-bg">
       <div class="container">
         <!-- כדי להוסיף דוח: להעלות את ה-PDF ל-assets/docs/ ולהחליף את ה-span "בקרוב" בקישור, כמו בשנים 2020-2022 -->
         <div class="years">
-          <article class="year" id="y2026">
+          <article class="card year" id="y2026">
             <div class="year-label">ISTC 2026<small>העונה העשירית</small></div>
             <div class="reports">
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח חצי גמר – בקרוב</span>
             </div>
-            <div class="year-extra"><p class="note" style="margin:0">חצי הגמר: 3 שעות · 21 צוותי בדיקות · 174 תקלות</p></div>
+            <div class="year-extra"><p class="note">חצי הגמר: 3 שעות · 21 צוותי בדיקות · 174 תקלות</p></div>
           </article>
-          <article class="year" id="y2025">
+          <article class="card year" id="y2025">
             <div class="year-label">ISTC 2025</div>
             <div class="reports">
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח מוקדמות – בקרוב</span>
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח גמר – בקרוב</span>
             </div>
-            <div class="year-extra"><p class="note" style="margin:0">הגמר: 2.5 שעות · 5 צוותי בדיקות · 64 תקלות</p></div>
+            <div class="year-extra"><p class="note">הגמר: 2.5 שעות · 5 צוותי בדיקות · 64 תקלות</p></div>
           </article>
-          <article class="year" id="y2024">
+          <article class="card year" id="y2024">
             <div class="year-label">ISTC 2024</div>
             <div class="reports">
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח מוקדמות – בקרוב</span>
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח גמר – בקרוב</span>
             </div>
           </article>
-          <article class="year" id="y2023">
+          <article class="card year" id="y2023">
             <div class="year-label">ISTC 2023</div>
             <div class="reports">
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח מוקדמות – בקרוב</span>
@@ -77,21 +78,21 @@
             </div>
             <div class="year-extra"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/XgoCh1SdQVU" title="ISTC 2023" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div>
           </article>
-          <article class="year" id="y2022">
+          <article class="card year" id="y2022">
             <div class="year-label">ISTC 2022</div>
             <div class="reports">
               <a class="btn btn--outline report-btn" href="assets/docs/istc-2022-qualifiers.pdf" target="_blank" rel="noopener">דוח מוקדמות (PDF)</a>
               <span class="btn report-btn is-disabled" aria-disabled="true" title="הדוח יעלה בקרוב">דוח גמר – בקרוב</span>
             </div>
           </article>
-          <article class="year" id="y2021">
+          <article class="card year" id="y2021">
             <div class="year-label">ISTC 2021</div>
             <div class="reports">
               <a class="btn btn--outline report-btn" href="assets/docs/istc-2021-qualifiers.pdf" target="_blank" rel="noopener">דוח מוקדמות (PDF)</a>
               <a class="btn btn--outline report-btn" href="assets/docs/istc-2021-finals.pdf" target="_blank" rel="noopener">דוח גמר (PDF)</a>
             </div>
           </article>
-          <article class="year" id="y2020">
+          <article class="card year" id="y2020">
             <div class="year-label">ISTC 2020</div>
             <div class="reports">
               <a class="btn btn--outline report-btn" href="assets/docs/istc-2020-qualifiers.pdf" target="_blank" rel="noopener">דוח מוקדמות (PDF)</a>
@@ -137,5 +138,6 @@
     <div class="container copyright">© <span data-year>2026</span> ISTC – Israeli Software Testing Cup · ITCB</div>
   </footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/code-bg.js"></script>
 </body>
 </html>
