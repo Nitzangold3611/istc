@@ -47,6 +47,13 @@ async def main():
         await expect(pg.locator('#app-view')).to_be_visible()
         ok('login works', True)
 
+        # 2b. copy-paste from Hebrew text: invisible marks, spaces and backticks around the password still log in
+        for junk in ['\u200f`istc-admin-123`\u200f', ' istc-admin-123 ', '\u2067istc-admin-123\u2069']:
+            r = await pg.request.post(B + '/api/admin/login', data={'email': ' \u200fADMIN@istc.local ', 'password': junk})
+            ok(f'pasted password accepted ({junk.encode("unicode_escape").decode()})', r.ok)
+        r = await pg.request.post(B + '/api/admin/login', data={'email': 'admin@istc.local', 'password': 'istc-admin-12'})
+        ok('wrong password still rejected', r.status == 401)
+
         # 3. edit homepage content: hero accent + add a qualifier round + address
         await pg.locator('summary', has_text=re.compile('^ראש העמוד')).click()
         accent = pg.locator('.field', has=pg.locator('label', has_text='כותרת – החלק הצבעוני')).locator('input')

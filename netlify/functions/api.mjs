@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import defaults from '../../data/default-content.json' with { type: 'json' };
 import { store, listAll } from './lib/store.mjs';
-import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword, passwordVersion } from './lib/auth.mjs';
+import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword, passwordVersion, cleanSecret } from './lib/auth.mjs';
 import { mailReady, sendOne, sendMany, fill, compose, cleanEmailHtml } from './lib/mail.mjs';
 
 export const config = { path: '/api/*' };
@@ -392,8 +392,8 @@ on('POST', '/api/admin/upload', async req => {
 on('GET', '/api/admin/users', async () => json(await listUsers()), true);
 on('POST', '/api/admin/users', async req => {
   const { email, name, password } = await body(req);
-  if (!EMAIL_RE.test(String(email || ''))) return fail('מייל לא תקין');
-  if (String(password || '').length < 8) return fail('סיסמה של 8 תווים לפחות');
+  if (!EMAIL_RE.test(cleanSecret(email))) return fail('מייל לא תקין');
+  if (cleanSecret(password).length < 8) return fail('סיסמה של 8 תווים לפחות');
   if (await getUser(email)) return fail('משתמש עם המייל הזה כבר קיים');
   await saveUser({ email, name, password });
   return json({ ok: true });
@@ -406,8 +406,8 @@ on('DELETE', '/api/admin/users/:email', async (req, { email }, user) => {
 }, true);
 on('POST', '/api/admin/password', async (req, p, user) => {
   const { current, password } = await body(req);
-  if (!checkPassword(String(current || ''), user.hash)) return fail('הסיסמה הנוכחית שגויה');
-  if (String(password || '').length < 8) return fail('סיסמה של 8 תווים לפחות');
+  if (!checkPassword(cleanSecret(current), user.hash)) return fail('הסיסמה הנוכחית שגויה');
+  if (cleanSecret(password).length < 8) return fail('סיסמה של 8 תווים לפחות');
   const u = await saveUser({ email: user.email, password });
   // own sessions on other devices end; this browser gets a fresh cookie
   return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(makeSession(u.email, u.hash), req) });
@@ -417,7 +417,7 @@ on('POST', '/api/admin/users/:email/password', async (req, { email }, user) => {
   if (target === user.email) return fail('לשינוי הסיסמה שלך השתמשו בטופס "שינוי הסיסמה שלי"');
   if (!(await getUser(target))) return fail('משתמש לא נמצא', 404);
   const { password } = await body(req);
-  if (String(password || '').length < 8) return fail('סיסמה של 8 תווים לפחות');
+  if (cleanSecret(password).length < 8) return fail('סיסמה של 8 תווים לפחות');
   await saveUser({ email: target, password });
   return json({ ok: true });
 }, true);

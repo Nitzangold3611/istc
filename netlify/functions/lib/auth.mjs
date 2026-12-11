@@ -59,7 +59,10 @@ export function clearCookie() {
   return `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`;
 }
 
-const norm = e => String(e || '').trim().toLowerCase();
+// Copy-paste from Hebrew (RTL) text adds invisible direction marks, zero-width chars and spaces
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]/g;
+export const cleanSecret = v => String(v ?? '').replace(INVISIBLE, '').trim();
+const norm = e => cleanSecret(e).replace(/^`+|`+$/g, '').toLowerCase();
 
 export async function getUser(email) {
   const users = await store('users');
@@ -84,7 +87,7 @@ export async function saveUser({ email, name, password }) {
   const user = {
     email: key,
     name: name ?? prev?.name ?? '',
-    hash: password ? hashPassword(password) : prev?.hash,
+    hash: password ? hashPassword(cleanSecret(password)) : prev?.hash,
     createdAt: prev?.createdAt || new Date().toISOString(),
   };
   await users.setJSON(key, user);
@@ -99,15 +102,19 @@ export async function deleteUser(email) {
 // First login: if there are no users yet, ADMIN_EMAIL + ADMIN_PASSWORD from the
 // environment create the first admin.
 export async function login(email, password) {
+  password = cleanSecret(password);
   let user = await getUser(email);
   if (!user) {
     const all = await listUsers();
     if (!all.length && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD &&
-        norm(email) === norm(process.env.ADMIN_EMAIL) && password === process.env.ADMIN_PASSWORD) {
+        norm(email) === norm(process.env.ADMIN_EMAIL) && [password, password.replace(/^`+|`+$/g, '')].includes(cleanSecret(process.env.ADMIN_PASSWORD))) {
       user = await saveUser({ email, name: 'מנהל', password });
       return user;
     }
     return null;
   }
-  return checkPassword(password, user.hash) ? user : null;
+  if (checkPassword(password, user.hash)) return user;
+  // pasted with the backticks around it (`password`)
+  const unquoted = password.replace(/^`+|`+$/g, '');
+  return unquoted !== password && checkPassword(unquoted, user.hash) ? user : null;
 }
