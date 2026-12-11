@@ -7,6 +7,6 @@
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.13",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "2.17.0"
   }
 }
