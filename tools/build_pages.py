@@ -23,8 +23,8 @@ def header(active):
     return f'''  <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="ISTC – דף הבית">
-        <img src="assets/img/istc-logo.png" alt="ISTC – Israeli Software Testing Cup" width="54" height="54">
-        <span>ISTC<small>תחרות הבדיקות הישראלית</small></span>
+        <img src="assets/img/istc-logo-sm.png" alt="ISTC – Israeli Software Testing Cup" width="104" height="58">
+        <span class="brand-text">תחרות הבדיקות<br>הישראלית</span>
       </a>
       <button class="nav-toggle" aria-label="תפריט" aria-expanded="false">☰</button>
       <nav class="nav" aria-label="ניווט ראשי">
@@ -38,7 +38,10 @@ def header(active):
 FOOTER = f'''  <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <img class="footer-logo" src="assets/img/istc-logo.png" alt="ISTC" width="84" height="84" loading="lazy">
+        <div class="footer-logos">
+          <img src="assets/img/istc-logo-sm.png" alt="ISTC" width="150" height="83" loading="lazy">
+          <a href="http://www.itcb.org.il/" target="_blank" rel="noopener" class="footer-itcb" title="ITCB – Israeli Testing Certification Board"><img src="assets/img/itcb-logo-sm.png" alt="ITCB – Israeli Testing Certification Board" width="150" height="50" loading="lazy"></a>
+        </div>
         <p id="footer-about"></p>
         <div class="social">
           <a data-social="youtube" href="#" target="_blank" rel="noopener" aria-label="YouTube">{YT}</a>
@@ -77,7 +80,7 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
-  <meta name="claude:search" content="Website of ISTC, the Israeli Software Testing Cup, in Hebrew. Pages for the competition, its schedule, rules, prizes, past reports archive, sponsors, registration and a contact form. Light technical design with an animated code background.">
+  <meta name="claude:search" content="Website of ISTC, the Israeli Software Testing Cup, in Hebrew. Pages for the competition, its schedule, rules, prizes, past reports archive, sponsors, registration and a contact form. Light high-tech design built on the ISTC and ITCB logos.">
   <meta name="description" content="{desc}">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
@@ -87,8 +90,10 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=Rubik:wght@500;700;800;900&family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme-a.css" id="theme-css">
+  <script>try{{var t=localStorage.getItem('istc-theme');if(/^[abc]$/.test(t)){{document.documentElement.dataset.theme=t;document.getElementById('theme-css').href='assets/css/theme-'+t+'.css'}}else{{document.documentElement.dataset.theme='a'}}}}catch(e){{document.documentElement.dataset.theme='a'}}</script>
 </head>
 <body data-page="{page_id}">
 {header(active)}
@@ -99,8 +104,8 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
 
 {FOOTER}
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/themes.js"></script>
   <script src="assets/js/site.js"></script>{extra_js}
-  <script src="assets/js/code-bg.js"></script>
 </body>
 </html>
 '''
@@ -109,7 +114,6 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
 
 def page_hero(default_title, default_sub):
     return f'''    <section class="page-hero">
-      <canvas data-code-bg="light" aria-hidden="true"></canvas>
       <div class="container">
         <h1 id="page-title">{default_title}</h1>
         <p id="page-subtitle">{default_sub}</p>
@@ -119,8 +123,10 @@ def page_hero(default_title, default_sub):
 
 
 HOME = '''    <section class="hero">
-      <canvas data-code-bg aria-hidden="true"></canvas>
-      <div class="container hero-inner" id="hero-content"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy" id="hero-content"></div>
+        <div class="hero-visual" id="hero-visual" aria-live="polite"></div>
+      </div>
     </section>
 
     <section class="section section--white" id="about">
@@ -146,10 +152,7 @@ HOME = '''    <section class="hero">
     <section class="section grid-bg" id="contact">
       <div class="container">
         <div class="card contact">
-          <div class="contact-visual">
-            <canvas data-code-bg="light" aria-hidden="true"></canvas>
-            <div id="contact-text"></div>
-          </div>
+          <div class="contact-visual" id="contact-text"></div>
           <form class="contact-form" name="contact" novalidate>
             <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="field"><label for="f-name">שם</label><input id="f-name" name="name" type="text" required autocomplete="name"></div>

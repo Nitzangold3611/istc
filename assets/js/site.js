@@ -14,6 +14,7 @@
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
 
   const STATUS = { DONE: 'done', CLOSED: 'done', OPEN: 'open', NEXT: 'open', FINAL: 'final', RESULTS: 'final' };
+  const STATUS_HE = { DONE: 'הסתיים', CLOSED: 'נסגר', OPEN: 'פתוח', NEXT: 'הבא', FINAL: 'גמר', RESULTS: 'תוצאות' };
 
   function hero(c) {
     const h = c.hero, r = c.registration;
@@ -21,33 +22,24 @@
       ? `<a class="btn btn--primary" href="register.html?year=${esc(r.year)}">${esc(r.openText)}</a>`
       : `<span class="btn is-disabled" aria-disabled="true">${esc(r.closedText)}</span>`;
     set('hero-content', `
-      <div>
-        <h1>${esc(h.titleStart)} <span class="accent">${esc(h.titleAccent)}</span> ${esc(h.titleEnd)}</h1>
+        <h1>${esc(h.titleStart)} ${esc(h.titleAccent)} ${esc(h.titleEnd)}</h1>
         <p class="lead">${md(h.lead)}</p>
-        ${h.prizeText ? `<div class="terminal">
-          <div class="terminal-bar"><i></i><i></i><i></i><span>istc — prizes</span></div>
-          <div class="terminal-body">
-            <div class="cmd"><b>$</b> istc prizes --place 1</div>
-            <p><strong>${esc(h.prizeLabel)}</strong> ${md(h.prizeText)}</p>
-          </div>
-        </div>` : ''}
+        ${h.prizeText ? `<div class="hero-prize"><span class="hero-prize-label">${esc(h.prizeLabel)}</span><p>${md(h.prizeText)}</p></div>` : ''}
         <div class="hero-actions">
           ${regBtn}
-          <a class="btn btn--blue" href="#results">התחרות במספרים</a>
-          ${h.finalDate ? `<div class="hero-final"><strong>${esc(h.finalDate)}</strong><span>${esc(h.finalLabel)}</span></div>` : ''}
+          <a class="btn btn--ghost" href="#results">התחרות במספרים</a>
         </div>
-      </div>
-      ${h.badgeImage ? `<div class="hero-badge"><img src="${esc(safeUrl(h.badgeImage))}" alt="ISTC" width="320" height="320"></div>` : ''}`);
+        ${h.finalDate ? `<div class="hero-final"><strong>${esc(h.finalDate)}</strong><span>${esc(h.finalLabel)}</span></div>` : ''}`);
   }
 
   function about(a) {
     set('about-content', `
       <div>
-        <span class="eyebrow">about.competition</span>
+        
         <h2>${esc(a.title)}</h2>
         <p>${md(a.intro)}</p>
         ${a.rounds?.length ? `<p><strong>${esc(a.roundsTitle)}</strong></p>
-        <ul class="rounds">${a.rounds.map(x => `<li>${x.date ? `<span class="mono">${esc(x.date)}</span>` : ''}<span>${md(x.text)}</span></li>`).join('')}</ul>` : ''}
+        <ul class="rounds">${a.rounds.map(x => `<li>${x.date ? `<span class="round-date">${esc(x.date)}</span>` : ''}<span>${md(x.text)}</span></li>`).join('')}</ul>` : ''}
         ${(a.paragraphs || []).map(p => `<p class="publish-links">${md(p)}</p>`).join('')}
       </div>
       ${a.image ? `<img src="${esc(safeUrl(a.image))}" alt="" loading="lazy" width="1600" height="1200">` : ''}`);
@@ -73,24 +65,23 @@
     sec.hidden = !id;
     if (!id) return;
     set('video-content', `
-      <div class="section-head"><span class="eyebrow">video.play()</span><h2>${esc(v.title || 'ISTC בווידאו')}</h2>${v.subtitle ? `<p>${md(v.subtitle)}</p>` : ''}</div>
+      <div class="section-head"><h2>${esc(v.title || 'ISTC בווידאו')}</h2>${v.subtitle ? `<p>${md(v.subtitle)}</p>` : ''}</div>
       <div class="video video--home"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(v.title || 'ISTC')}" loading="lazy"
         allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`);
   }
 
   function schedule(s) {
     set('schedule-content', `
-      <div class="section-head"><span class="eyebrow">schedule.run()</span><h2>${esc(s.title)}</h2></div>
-      <div class="card runlog">
-        <div class="runlog-head"><span>istc · schedule</span><b>${s.items.length} steps</b></div>
-        <ol>${s.items.map(i => `<li><span class="status status--${STATUS[i.status] || 'open'}">${esc(i.status)}</span>
+      <div class="section-head"><h2>${esc(s.title)}</h2></div>
+      <div class="runlog">
+        <ol>${s.items.map(i => `<li class="is-${STATUS[i.status] || 'open'}"><span class="status status--${STATUS[i.status] || 'open'}">${esc(STATUS_HE[i.status] || i.status)}</span>
           <div class="when">${esc(i.date)}${i.time ? `<small>${esc(i.time)}</small>` : ''}</div><div class="what">${md(i.text)}</div></li>`).join('')}</ol>
       </div>`);
   }
 
   function stats(s) {
     set('stats-content', `
-      <div class="section-head"><span class="eyebrow">test.report()</span><h2>${esc(s.title)}</h2></div>
+      <div class="section-head"><h2>${esc(s.title)}</h2></div>
       <div class="stats-grid">${s.cards.map(c => `
         <div class="card stat-card">
           <h3>${esc(c.title)}</h3>
@@ -105,19 +96,18 @@
 
   function sponsors(s) {
     set('sponsors-content', `
-      <div class="section-head"><span class="eyebrow">sponsors.list()</span><h2>${esc(s.title)}</h2>${s.subtitle ? `<p>${esc(s.subtitle)}</p>` : ''}</div>
+      <div class="section-head"><h2>${esc(s.title)}</h2>${s.subtitle ? `<p>${esc(s.subtitle)}</p>` : ''}</div>
       <div class="sponsors">${s.items.map(i => `<a class="sponsor" href="${esc(safeUrl(i.url))}"${ext(i.url)} title="${esc(i.name)}"><img src="${esc(safeUrl(i.logo))}" alt="${esc(i.name)}"></a>`).join('')}</div>`);
   }
 
   function contact(c) {
     set('contact-text', `
-      <span class="mono">$ istc contact --new</span>
       <h2>${esc(c.title)}</h2>
       <p>${md(c.text)}</p>
       <ul class="contact-details">
-        ${c.address ? `<li><span class="mono">addr</span>${esc(c.address)}</li>` : ''}
-        ${c.email ? `<li><span class="mono">mail</span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
-        ${c.phone ? `<li><span class="mono">tel</span><a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></li>` : ''}
+        ${c.address ? `<li><span class="cd-label">כתובת</span>${esc(c.address)}</li>` : ''}
+        ${c.email ? `<li><span class="cd-label">מייל</span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
+        ${c.phone ? `<li><span class="cd-label">טלפון</span><a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></li>` : ''}
       </ul>`);
     const q = c.mapQuery || c.address;
     const map = $('map');
@@ -125,7 +115,7 @@
       map.hidden = !q;
       if (q) map.innerHTML = `
         <div class="container">
-          <div class="map-head"><span class="eyebrow">location.find()</span><h2>${esc(c.mapTitle || 'איך מגיעים')}</h2>${c.address ? `<p>${esc(c.address)}</p>` : ''}</div>
+          <div class="map-head"><h2>${esc(c.mapTitle || 'איך מגיעים')}</h2>${c.address ? `<p>${esc(c.address)}</p>` : ''}</div>
           <div class="card map-frame"><iframe title="מפה – ${esc(c.address || q)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
             src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=iw&z=15&output=embed"></iframe></div>
           <p class="map-link"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">פתיחה ב-Google Maps</a> ·
@@ -158,7 +148,7 @@
       </div>
       <img src="assets/img/schedule.jpg" alt="" loading="lazy" width="1600" height="900">`);
     set('rules-doc', `
-      <div class="section-head"><span class="eyebrow">rules.pdf</span><h2>${esc(r.docTitle)}</h2></div>
+      <div class="section-head"><h2>${esc(r.docTitle)}</h2></div>
       ${r.pdf ? `<iframe class="pdf-frame" src="${esc(safeUrl(r.pdf))}" title="${esc(r.docTitle)}"></iframe>
         <p style="text-align:center;margin-top:18px"><a class="btn btn--blue" href="${esc(safeUrl(r.pdf))}" target="_blank" rel="noopener">פתיחת התקנון (PDF)</a></p>`
         : `<div class="notice"><p style="margin:0">${md(r.noPdfText)}</p></div>`}`);
@@ -178,7 +168,7 @@
     pageHero(a.title, a.subtitle);
     set('awards-content', podium(a.places) + (a.image ? `<img class="awards-img" src="${esc(safeUrl(a.image))}" alt="${esc(a.subtitle)}" loading="lazy">` : ''));
     set('past-awards', a.past?.length ? `
-      <div class="section-head"><span class="eyebrow">archive.awards()</span><h2>${esc(a.pastTitle)}</h2></div>${podium(a.past)}` : '');
+      <div class="section-head"><h2>${esc(a.pastTitle)}</h2></div>${podium(a.past)}` : '');
   }
 
   function archive(a) {

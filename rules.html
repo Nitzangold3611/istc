@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>כללי התחרות | ISTC</title>
-  <meta name="claude:search" content="Website of ISTC, the Israeli Software Testing Cup, in Hebrew. Pages for the competition, its schedule, rules, prizes, past reports archive, sponsors, registration and a contact form. Light technical design with an animated code background.">
+  <meta name="claude:search" content="Website of ISTC, the Israeli Software Testing Cup, in Hebrew. Pages for the competition, its schedule, rules, prizes, past reports archive, sponsors, registration and a contact form. Light high-tech design built on the ISTC and ITCB logos.">
   <meta name="description" content="כללי ומבנה תחרות הבדיקות הישראלית ISTC">
   <meta property="og:title" content="כללי התחרות | ISTC">
   <meta property="og:description" content="כללי ומבנה תחרות הבדיקות הישראלית ISTC">
@@ -14,15 +14,17 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500;600;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=Rubik:wght@500;700;800;900&family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme-a.css" id="theme-css">
+  <script>try{var t=localStorage.getItem('istc-theme');if(/^[abc]$/.test(t)){document.documentElement.dataset.theme=t;document.getElementById('theme-css').href='assets/css/theme-'+t+'.css'}else{document.documentElement.dataset.theme='a'}}catch(e){document.documentElement.dataset.theme='a'}</script>
 </head>
 <body data-page="rules">
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="ISTC – דף הבית">
-        <img src="assets/img/istc-logo.png" alt="ISTC – Israeli Software Testing Cup" width="54" height="54">
-        <span>ISTC<small>תחרות הבדיקות הישראלית</small></span>
+        <img src="assets/img/istc-logo-sm.png" alt="ISTC – Israeli Software Testing Cup" width="104" height="58">
+        <span class="brand-text">תחרות הבדיקות<br>הישראלית</span>
       </a>
       <button class="nav-toggle" aria-label="תפריט" aria-expanded="false">☰</button>
       <nav class="nav" aria-label="ניווט ראשי">
@@ -37,7 +39,6 @@
 
   <main>
     <section class="page-hero">
-      <canvas data-code-bg="light" aria-hidden="true"></canvas>
       <div class="container">
         <h1 id="page-title">כללי התחרות</h1>
         <p id="page-subtitle"></p>
@@ -56,7 +57,10 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <img class="footer-logo" src="assets/img/istc-logo.png" alt="ISTC" width="84" height="84" loading="lazy">
+        <div class="footer-logos">
+          <img src="assets/img/istc-logo-sm.png" alt="ISTC" width="150" height="83" loading="lazy">
+          <a href="http://www.itcb.org.il/" target="_blank" rel="noopener" class="footer-itcb" title="ITCB – Israeli Testing Certification Board"><img src="assets/img/itcb-logo-sm.png" alt="ITCB – Israeli Testing Certification Board" width="150" height="50" loading="lazy"></a>
+        </div>
         <p id="footer-about"></p>
         <div class="social">
           <a data-social="youtube" href="#" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
@@ -87,7 +91,7 @@
     <div class="container copyright">© <span data-year>2026</span> ISTC – Israeli Software Testing Cup · ITCB</div>
   </footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/themes.js"></script>
   <script src="assets/js/site.js"></script>
-  <script src="assets/js/code-bg.js"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+/* Design B – "הגביע": a competition with a trophy. Centered, big Rubik numerals,
+   ISTC navy with laurel gold; the podium carries the hero. */
+:root {
+  --navy: #0d2d5e; --primary: #0d2d5e; --accent: #f57a1c; --gold: #d9a22b; --green: #0e9f6e;
+  --ink: #142445; --muted: #5d6886; --bg: #ffffff; --surface: #f4f6fa; --line: #e1e6ef;
+  --radius: 12px; --radius-lg: 20px;
+  --font: "Assistant", "Heebo", system-ui, sans-serif; --font-display: "Rubik", "Heebo", sans-serif;
+}
+body { font-size: 18px; }
+h1 { font-weight: 900; font-size: clamp(2.4rem, 5.6vw, 4.4rem); letter-spacing: -.02em; }
+h2 { font-weight: 800; }
+.btn { border-radius: 999px; padding-inline: 28px; }
+.btn--blue { background: var(--navy); }
+
+/* Hero: one centered column, the logo and podium first */
+.hero { background: linear-gradient(180deg, var(--surface) 0%, #fff 70%); }
+.hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 28px; padding-top: 40px; }
+.hero-visual { order: -1; width: min(760px, 100%); min-height: 0; }
+.hero .lead { margin-inline: auto; }
+.hero-prize { margin-inline: auto; }
+.hero-actions, .hero-final { justify-content: center; }
+.hero-final strong { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--gold); }
+
+/* Podium */
+.pd { display: grid; justify-items: center; gap: 6px; }
+.pd-logo { width: min(400px, 76%); opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .7s ease, transform .7s ease; }
+.pd-stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; width: 100%; height: 230px; }
+.pd-col { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.pd-prize { font-size: .88rem; line-height: 1.35; color: var(--muted); padding: 0 6px 10px; opacity: 0; transition: opacity .5s ease 1.2s; }
+.pd-block { display: grid; place-items: center; background: var(--navy); color: #fff; border-radius: 14px 14px 0 0; height: 0; transition: height .9s cubic-bezier(.2, .8, .2, 1); overflow: hidden; border-top: 4px solid #a9b4c8; }
+.pd-block span { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; }
+.pd-col--1 .pd-block { border-top-color: var(--gold); transition-delay: .35s; }
+.pd-col--1 .pd-block span { color: var(--gold); }
+.pd-col--2 .pd-block { transition-delay: .15s; }
+.pd-col--3 .pd-block { border-top-color: var(--accent); transition-delay: .5s; }
+.pd.is-in .pd-logo { opacity: 1; transform: none; }
+.pd.is-in .pd-prize { opacity: 1; }
+.pd.is-in .pd-col--1 .pd-block { height: 150px; }
+.pd.is-in .pd-col--2 .pd-block { height: 108px; }
+.pd.is-in .pd-col--3 .pd-block { height: 80px; }
+.pd-stage { border-bottom: 3px solid var(--gold); }
+
+/* Sections: centered, big numerals */
+.section-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.stat-num { font-weight: 900; font-size: clamp(2.6rem, 5vw, 3.8rem); }
+.stat-card { text-align: center; border-radius: var(--radius-lg); }
+.runlog li.is-final .when { color: var(--gold); }
+.runlog .status { border-radius: 999px; }
+.rounds li { border-radius: 999px; padding-inline: 20px; }
+.round-date { color: var(--gold); }
+.sponsor { border-radius: var(--radius-lg); }
+.site-footer { background: var(--navy); color: #c7d0e3; border-top: 0; }
+.site-footer h4, .site-footer a { color: #fff; }
+.site-footer .footer-logos { background: #fff; border-radius: var(--radius-lg); padding: 14px; width: fit-content; }
+.site-footer .copyright { border-top-color: rgba(255, 255, 255, .15); }
+
+@media (max-width: 600px) {
+  .pd-stage { height: 200px; }
+  .pd-prize { font-size: .76rem; }
+  .pd.is-in .pd-col--1 .pd-block { height: 120px; }
+  .pd.is-in .pd-col--2 .pd-block { height: 88px; }
+  .pd.is-in .pd-col--3 .pd-block { height: 64px; }
+}
