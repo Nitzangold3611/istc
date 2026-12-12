@@ -22,7 +22,7 @@
   --font: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-display: var(--font);
   --mono: ui-monospace, Menlo, Consolas, monospace;
-  --max: 1200px;
+  --max: 1640px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -43,6 +43,7 @@ p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent); outline-offset: 2px; }
 
 .container { width: min(var(--max), 92%); margin-inline: auto; }
+@media (min-width: 1100px) { .container { width: min(var(--max), 90%); } }
 .section { padding: clamp(56px, 8vw, 104px) 0; position: relative; }
 .section--white { background: var(--bg); }
 .grid-bg { background: var(--surface); }
@@ -107,10 +108,15 @@ p { margin: 0 0 1em; }
 /* ---------- Video ---------- */
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: var(--navy); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video--home { max-width: 980px; margin: 0 auto; }
+.video--home { max-width: 1280px; margin: 0 auto; }
+.year .video { max-width: 960px; }
 
 /* ---------- Schedule ---------- */
-.runlog { max-width: 860px; margin: 0 auto; }
+.runlog { margin: 0 auto; }
+@media (min-width: 1100px) {
+  .runlog ol { columns: 2; column-gap: 56px; column-rule: 1px solid var(--line); }
+  .runlog li { break-inside: avoid; }
+}
 .runlog ol { list-style: none; margin: 0; padding: 0; }
 .runlog li { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--line); }
 .runlog .status { font-size: .82rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-align: center; }
@@ -129,7 +135,8 @@ p { margin: 0 0 1em; }
 .stat-label { color: var(--muted); font-size: .92rem; margin-top: 6px; }
 
 /* ---------- Sponsors ---------- */
-.sponsors { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.sponsors { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.sponsors > * { flex: 0 1 180px; min-width: 140px; }
 .sponsor { display: flex; align-items: center; justify-content: center; height: 96px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s; }
 .sponsor:hover { border-color: var(--primary); }
 .sponsor img { max-height: 58px; width: auto; object-fit: contain; }
