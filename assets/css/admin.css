@@ -200,3 +200,7 @@ table.data th { background: #f4f5ff; }
 .task-status--todo { background: #eef1ff; color: #3346f0; }
 .task-status--doing { background: #fff3e8; color: #c2410c; }
 .task-status--done { background: #e8f7ef; color: #18a058; }
+.tasks-table .muted { color: var(--muted); }
+.dialog .hint { font-size: .85rem; color: var(--muted); margin: 0; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+label.check input { width: 18px; height: 18px; }

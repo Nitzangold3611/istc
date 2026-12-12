@@ -714,7 +714,11 @@
   async function tasks(view) {
     const data = await api('GET', '/admin/tasks');
     const F = { status: 'open', person: '' };
-    $('#top-actions').append(h('button', { class: 'btn btn--blue', onclick: () => taskDialog(null) }, '+ משימה חדשה'));
+    const fileIn = h('input', { type: 'file', accept: '.xlsx,.xls,.csv', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) importTasks(f); } });
+    $('#top-actions').append(fileIn,
+      h('button', { class: 'btn btn--outline', onclick: () => fileIn.click() }, 'ייבוא מקובץ'),
+      h('button', { class: 'btn btn--outline', onclick: () => exportTasks() }, 'ייצוא לאקסל'),
+      h('button', { class: 'btn btn--blue', onclick: () => taskDialog(null) }, '+ משימה חדשה'));
 
     // people list
     const peopleIn = h('textarea', { rows: 4, value: data.people.join('\n'), placeholder: 'שם אחד בכל שורה' });
@@ -751,7 +755,8 @@
           h('td', { class: 'task-content' }, t.content),
           h('td', { class: 'nowrap' + (late ? ' is-late' : '') }, t.dueDate ? heDate(t.dueDate) + (late ? ' · באיחור' : '') : '—'),
           h('td', { class: 'nowrap' }, t.reminderDate ? [heDate(t.reminderDate), h('br'), h('small', { class: 'mono' }, t.reminderEmail),
-            t.reminderSentAt ? [h('br'), h('small', { class: 'sent' }, '✓ נשלחה')] : null] : '—'),
+            t.reminderSentAt === 'skipped-on-import' ? [h('br'), h('small', { class: 'muted' }, 'לא נשלחה (התאריך עבר בייבוא)')]
+              : t.reminderSentAt ? [h('br'), h('small', { class: 'sent' }, '✓ נשלחה')] : null] : '—'),
           h('td', { class: 'nowrap' },
             h('button', { class: 'btn btn--outline btn-sm', onclick: () => taskDialog(t) }, 'עריכה'), ' ',
             h('button', { class: 'btn btn--outline btn-sm', onclick: async () => {
@@ -797,6 +802,107 @@
       dlg.addEventListener('close', () => dlg.remove());
       document.body.append(dlg);
       dlg.showModal();
+    }
+
+    // ----- Excel / CSV export and import (SheetJS, loaded only when needed) -----
+    const COLS = [['status', 'סטטוס'], ['assignee', 'אחראי'], ['content', 'משימה'], ['dueDate', 'תאריך ביצוע'], ['reminderDate', 'תאריך תזכורת'], ['reminderEmail', 'מייל לתזכורת']];
+    const loadXlsx = () => import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs');
+
+    async function exportTasks() {
+      try {
+        const XLSX = await loadXlsx();
+        const rows = data.tasks.map(t => Object.fromEntries(COLS.map(([k, l]) =>
+          [l, k === 'status' ? TASK_STATUS[t.status] : /Date$/.test(k) ? heDate(t[k]) : t[k] || ''])));
+        const ws = XLSX.utils.json_to_sheet(rows, { header: COLS.map(c => c[1]) });
+        ws['!cols'] = [10, 18, 60, 14, 14, 28].map(wch => ({ wch }));
+        ws['!views'] = [{ RTL: true }];
+        const wb = XLSX.utils.book_new();
+        wb.Workbook = { Views: [{ RTL: true }] };
+        XLSX.utils.book_append_sheet(wb, ws, 'משימות');
+        XLSX.writeFile(wb, `istc-tasks-${todayIso()}.xlsx`);
+      } catch (e) { toast('הייצוא נכשל: ' + e.message, true); }
+    }
+
+    // header synonyms (Hebrew / English) -> field
+    const HEAD = {
+      status: /^(סטטוס|מצב|status|state)$/i,
+      assignee: /^(אחראי|אחראית|שם אחראי|אחראי לביצוע|מבצע|assignee|owner|responsible|assigned to)$/i,
+      content: /^(משימה|המשימה|תוכן|תוכן המשימה|תיאור|פירוט|task|tasks|description|content|title)$/i,
+      dueDate: /^(תאריך ביצוע|תאריך לביצוע|תאריך יעד|דדליין|יעד|תאריך|due|due date|deadline|date)$/i,
+      reminderDate: /^(תאריך תזכורת|תזכורת|תאריך תזכור|reminder|reminder date)$/i,
+      reminderEmail: /^(מייל|מייל לתזכורת|אימייל|דוא"ל|דואל|email|e-mail|reminder email)$/i,
+    };
+    const pad = n => String(n).padStart(2, '0');
+    function toIso(v) {
+      if (v === null || v === undefined || v === '') return '';
+      if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
+      const s = String(v).trim();
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+      m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/); // Israeli day.month.year
+      if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(m[2])}-${pad(m[1])}`;
+      return s; // left as is – the server reports it as an invalid date
+    }
+    function toStatus(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (/^(בוצע|בוצעה|הושלם|הושלמה|סגור|סגורה|done|completed|complete|closed)$/.test(s)) return 'done';
+      if (/^(בתהליך|בטיפול|בעבודה|doing|in progress|started)$/.test(s)) return 'doing';
+      return 'todo';
+    }
+
+    async function importTasks(file) {
+      let rows;
+      try {
+        const XLSX = await loadXlsx();
+        const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const grid = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+        const headIdx = grid.findIndex(r => r.some(c => Object.values(HEAD).some(re => re.test(String(c).trim()))));
+        if (headIdx < 0) throw new Error('לא נמצאה שורת כותרות. צריכה להיות עמודה בשם "משימה" (וגם, אם יש: אחראי, סטטוס, תאריך ביצוע, תאריך תזכורת, מייל).');
+        const map = {};
+        grid[headIdx].forEach((c, i) => { for (const [k, re] of Object.entries(HEAD)) if (!(k in map) && re.test(String(c).trim())) map[k] = i; });
+        if (!('content' in map)) throw new Error('לא נמצאה עמודה של תוכן המשימה (למשל "משימה").');
+        rows = grid.slice(headIdx + 1).map((r, i) => ({
+          _row: headIdx + i + 2,
+          status: toStatus(r[map.status]),
+          assignee: String(r[map.assignee] ?? '').trim(),
+          content: String(r[map.content] ?? '').trim(),
+          dueDate: toIso(r[map.dueDate]),
+          reminderDate: toIso(r[map.reminderDate]),
+          reminderEmail: String(r[map.reminderEmail] ?? '').trim(),
+        })).filter(r => r.content);
+        rows.forEach(r => { if (r.reminderDate && !r.reminderEmail) r.reminderEmail = S.me.email; });
+        if (!rows.length) throw new Error('לא נמצאו משימות בקובץ.');
+      } catch (e) { return toast(e.message, true); }
+
+      const replace = h('input', { type: 'checkbox' });
+      const found = Object.keys(HEAD).filter(k => rows.some(r => r[k] && !(k === 'status' && r[k] === 'todo')));
+      const dlg = h('dialog', { class: 'dialog dialog--wide' });
+      const preview = h('div', { class: 'table-wrap', style: 'max-height:300px' }, h('table', { class: 'data' },
+        h('thead', {}, h('tr', {}, ...COLS.map(c => h('th', {}, c[1])))),
+        h('tbody', {}, ...rows.slice(0, 8).map(r => h('tr', {}, ...COLS.map(([k]) => h('td', {}, k === 'status' ? TASK_STATUS[r[k]] : /Date$/.test(k) ? heDate(r[k]) : r[k])))))));
+      dlg.append(h('form', { onsubmit: async e => {
+        e.preventDefault();
+        if (replace.checked && data.tasks.length && !confirm(`למחוק את ${data.tasks.length} המשימות הקיימות ולהחליף אותן במשימות מהקובץ?`)) return;
+        try {
+          const r = await api('POST', '/admin/tasks/import', { tasks: rows, replace: replace.checked });
+          dlg.close();
+          toast(`יובאו ${r.added} משימות` + (r.errors.length ? `, ${r.errors.length} שורות דולגו` : ''));
+          if (r.errors.length) alert('שורות שלא יובאו:\n' + r.errors.map(x => `שורה ${x.row}: ${x.error}`).join('\n'));
+          route();
+        } catch (err) { toast(err.message, true); }
+      } },
+        h('div', { class: 'dialog-head' }, h('h2', {}, `ייבוא משימות מ-${file.name}`)),
+        h('p', {}, `נמצאו ${rows.length} משימות. עמודות שזוהו: ${found.map(k => COLS.find(c => c[0] === k)[1]).join(', ') || 'משימה'}.`),
+        preview,
+        rows.length > 8 ? h('p', { class: 'hint' }, `מוצגות 8 הראשונות מתוך ${rows.length}.`) : null,
+        h('p', { class: 'note' }, 'שמות אחראים חדשים יתווספו לרשימת האחראים. תזכורות שהתאריך שלהן כבר עבר לא יישלחו. לתזכורת בלי מייל בקובץ יוגדר המייל שלך.'),
+        h('label', { class: 'check' }, replace, ' להחליף את כל המשימות הקיימות (אחרת המשימות יתווספו לקיימות)'),
+        h('div', { class: 'dialog-actions' },
+          h('button', { type: 'button', class: 'btn btn--outline', onclick: () => dlg.close() }, 'ביטול'),
+          h('button', { type: 'submit', class: 'btn btn--blue' }, `ייבוא ${rows.length} משימות`))));
+      dlg.addEventListener('close', () => dlg.remove());
+      document.body.append(dlg); dlg.showModal();
     }
 
     view.append(peoplePanel, h('div', { class: 'toolbar' }, statusSel, personSel, count), h('div', { class: 'table-wrap' }, table));

@@ -425,6 +425,29 @@ on('PUT', '/api/admin/task-people', async req => {
   await saveTasks(d);
   return json({ people: d.people });
 }, true);
+// bulk import (from Excel/CSV parsed in the browser). Bad rows are skipped and reported.
+on('POST', '/api/admin/tasks/import', async req => {
+  const b = await body(req);
+  const rows = Array.isArray(b.tasks) ? b.tasks.slice(0, 2000) : [];
+  const d = await loadTasks();
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  const added = [], errors = [];
+  rows.forEach((r, i) => {
+    try {
+      const t = cleanTask(r);
+      t.id = newId();
+      // reminders whose date already passed are not sent (avoid a flood of old reminders)
+      if (t.reminderDate && t.reminderDate < today) t.reminderSentAt = 'skipped-on-import';
+      added.push(t);
+    } catch (e) { errors.push({ row: r._row || i + 2, error: e.message }); }
+  });
+  if (b.replace) d.tasks = [];
+  d.tasks.push(...added);
+  const names = added.map(t => t.assignee).filter(Boolean);
+  d.people = [...new Set([...d.people, ...names])].slice(0, 200);
+  await saveTasks(d);
+  return json({ added: added.length, errors, people: d.people });
+}, true);
 // manual trigger (also used by the local tests)
 on('POST', '/api/admin/tasks/send-reminders', async req => json(await sendDueReminders(new Date(), new URL(req.url).origin)), true);
 

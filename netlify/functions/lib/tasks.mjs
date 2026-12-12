@@ -5,6 +5,7 @@ import { mailReady, sendOne, emailLayout } from './mail.mjs';
 
 export const TASK_STATUS = { todo: 'לביצוע', doing: 'בתהליך', done: 'בוצעה' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const validDate = v => { if (!DATE_RE.test(v)) return false; const d = new Date(v + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === v; };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REMINDER_HOUR = 8; // reminders go out from 08:00 Israel time on the reminder date
 
@@ -33,8 +34,8 @@ export function cleanTask(b, prev = {}) {
   };
   const bad = m => Object.assign(new Error(m), { status: 400 });
   if (!t.content) throw bad('יש לכתוב את תוכן המשימה');
-  if (t.dueDate && !DATE_RE.test(t.dueDate)) throw bad('תאריך ביצוע לא תקין');
-  if (t.reminderDate && !DATE_RE.test(t.reminderDate)) throw bad('תאריך תזכורת לא תקין');
+  if (t.dueDate && !validDate(t.dueDate)) throw bad(`תאריך ביצוע לא תקין (${t.dueDate})`);
+  if (t.reminderDate && !validDate(t.reminderDate)) throw bad(`תאריך תזכורת לא תקין (${t.reminderDate})`);
   if (t.reminderEmail && !EMAIL_RE.test(t.reminderEmail)) throw bad('כתובת המייל לתזכורת לא תקינה');
   if (t.reminderDate && !t.reminderEmail) throw bad('לתזכורת צריך גם כתובת מייל');
   // a changed reminder date or address means the reminder should go out again
