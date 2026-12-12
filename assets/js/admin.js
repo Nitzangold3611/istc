@@ -156,7 +156,7 @@
           full.push(el); continue;
         case 'select':
           el = field(s.l, h('select', { onchange: e => { obj[s.k] = e.target.value; onChange(s.k); } },
-            ...s.options.map(o => h('option', { value: o, selected: String(v) === String(o) }, o))), s.hint);
+            ...s.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return h('option', { value: val, selected: String(v) === String(val) }, lab); })), s.hint);
           break;
         case 'date':
           el = field(s.l, h('input', { type: 'date', value: v ?? '', dir: 'ltr', onchange: e => { obj[s.k] = e.target.value; onChange(s.k); } }), s.hint);
@@ -324,19 +324,19 @@
   }
 
   function registrationEditor(r, onChange) {
-    const years = S.forms.map(f => f.year);
-    if (r.year && !years.includes(String(r.year))) years.unshift(String(r.year));
+    const years = S.forms.map(f => [f.year, f.year]);
+    if (r.year && !S.forms.some(f => f.year === String(r.year))) years.unshift([String(r.year), `${r.year} (לא נוצר טופס)`]);
     const status = h('p', { class: 'note' });
     const refresh = () => {
       const f = S.forms.find(x => x.year === String(r.year));
-      if (!f) status.innerHTML = `⚠️ אין עדיין טופס הרשמה לשנת ${r.year}. <a href="#forms">ליצירת טופס</a>`;
+      if (!f) { status.textContent = `⚠️ עדיין לא נוצר טופס הרשמה לשנת ${r.year}. `; status.append(h('a', { href: '#forms', class: 'add-btn' }, 'ליצירת טופס חדש')); }
       else if (r.open && !f.isOpenNow) status.textContent = `⚠️ הכפתור פתוח, אבל טופס ההרשמה של ${r.year} סגור. כדאי לפתוח גם את הטופס (בטפסי הרשמה).`;
       else status.textContent = `טופס ${r.year}: ${f.isOpenNow ? 'פתוח להרשמה' : 'סגור'} · ${f.count} נרשמים`;
     };
     refresh();
     const ed = editor(r, [
       { k: 'open', l: 'ההרשמה פתוחה – להציג כפתור "הרשמה" בראש העמוד ובתפריט', t: 'bool' },
-      { k: 'year', l: 'טופס ההרשמה (שנה)', t: 'select', options: years.length ? years : [String(r.year || new Date().getFullYear())] },
+      { k: 'year', l: 'טופס ההרשמה (שנה)', t: 'select', options: years.length ? years : [String(new Date().getFullYear())] },
       { k: 'openText', l: 'טקסט הכפתור כשההרשמה פתוחה' },
       { k: 'closedText', l: 'טקסט כשההרשמה סגורה' },
     ], () => { onChange(); refresh(); });
@@ -522,7 +522,7 @@
   const cell = v => Array.isArray(v) ? v.join(', ') : v === true ? 'כן' : v === false ? 'לא' : (v ?? '');
 
   async function registrants(year, view) {
-    if (!S.forms.length) { view.append(h('div', { class: 'card empty' }, 'אין עדיין טפסי הרשמה. ', h('a', { href: '#forms' }, 'ליצירת טופס'))); return; }
+    if (!S.forms.length) { view.append(h('div', { class: 'card empty' }, 'אין עדיין טפסי הרשמה. ', h('a', { href: '#forms' }, 'ליצירת טופס חדש'))); return; }
     year ||= String(S.content.registration?.year && S.forms.some(f => f.year === String(S.content.registration.year)) ? S.content.registration.year : S.forms[0].year);
     $('#view-title').textContent = `נרשמים ${year}`;
     const [form, regs] = await Promise.all([api('GET', `/admin/forms/${year}`), api('GET', `/admin/registrations/${year}`)]);

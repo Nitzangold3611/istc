@@ -8,7 +8,7 @@
   layer.setAttribute('aria-hidden', 'true');
   document.body.prepend(layer);
 
-  const count = innerWidth < 700 ? 3 : 4;
+  const count = innerWidth < 700 ? 3 : innerWidth < 1100 ? 6 : 9;
   const bugs = Array.from({ length: count }, (_, i) => {
     const el = document.createElement('span');
     el.innerHTML = BUG;
