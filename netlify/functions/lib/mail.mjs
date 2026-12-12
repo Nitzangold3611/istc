@@ -1,8 +1,10 @@
-// Email through Resend (https://resend.com). Needs RESEND_API_KEY and MAIL_FROM.
-// (Planned: switch to Brevo – only this file needs to change.)
+// Email through Brevo (BREVO_API_KEY) or Resend (RESEND_API_KEY), plus MAIL_FROM.
+// If both keys are set, Brevo is used.
 import sanitizeHtml from 'sanitize-html';
 
-export const mailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
+const provider = () => process.env.BREVO_API_KEY ? 'brevo' : process.env.RESEND_API_KEY ? 'resend' : '';
+export const mailReady = () => Boolean(provider() && process.env.MAIL_FROM);
+const MISSING = 'שליחת מיילים לא מוגדרת: חסרים BREVO_API_KEY ו-MAIL_FROM בהגדרות Netlify';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -93,6 +95,31 @@ async function call(path, body) {
   return res.json();
 }
 
+// ---- Brevo (https://developers.brevo.com – POST /v3/smtp/email) ----
+async function brevo(body) {
+  const base = process.env.BREVO_API_URL || 'https://api.brevo.com'; // overridable for local tests
+  const res = await fetch(`${base}/v3/smtp/email`, {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+  return res.json().catch(() => ({}));
+}
+// "ISTC <noreply@istc.org.il>" -> {name, email}
+function addr(v) {
+  const m = String(v || '').match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { ...(m[1] ? { name: m[1] } : {}), email: m[2].trim() } : { email: String(v || '').trim() };
+}
+const brevoMsg = m => {
+  const p = payload(m);
+  return {
+    sender: addr(p.from), to: p.to.map(e => ({ email: e })), subject: p.subject,
+    htmlContent: p.html, textContent: p.text,
+    ...(p.reply_to ? { replyTo: addr(p.reply_to) } : {}),
+  };
+};
+
 // msg: {to, subject, html?, text?, replyTo?} – html is a full document (from compose); plain text gets wrapped
 const payload = m => ({
   from: process.env.MAIL_FROM, to: Array.isArray(m.to) ? m.to : [m.to], subject: m.subject,
@@ -102,18 +129,24 @@ const payload = m => ({
 
 export async function sendOne(m) {
   if (!mailReady()) return { skipped: true };
+  if (provider() === 'brevo') return brevo(brevoMsg(m));
   return call('/emails', payload(m));
 }
 
 // messages: [{to, subject, html, text}] – sent in batches of 100
 export async function sendMany(messages) {
-  if (!mailReady()) throw new Error('שליחת מיילים לא מוגדרת: חסרים RESEND_API_KEY ו-MAIL_FROM בהגדרות Netlify');
+  if (!mailReady()) throw new Error(MISSING);
   let sent = 0;
   const failed = [];
   for (let i = 0; i < messages.length; i += 100) {
     const chunk = messages.slice(i, i + 100);
     try {
-      await call('/emails/batch', chunk.map(payload));
+      if (provider() === 'brevo') {
+        // one request, one version per recipient (each recipient sees only their own address)
+        const [first, ...rest] = chunk.map(brevoMsg);
+        const { to: _to, ...base } = first;
+        await brevo({ ...base, messageVersions: [first, ...rest].map(v => ({ to: v.to, subject: v.subject, htmlContent: v.htmlContent, textContent: v.textContent })) });
+      } else await call('/emails/batch', chunk.map(payload));
       sent += chunk.length;
     } catch (e) {
       failed.push(...chunk.map(m => m.to));

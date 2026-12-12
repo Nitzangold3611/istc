@@ -43,7 +43,8 @@
 |---|---|---|
 | `SESSION_SECRET` | כן | מחרוזת אקראית ארוכה (32+ תווים) לחתימת ההתחברות |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | בכניסה הראשונה | יוצרים את המנהל הראשון. אחרי הכניסה הראשונה אפשר למחוק את `ADMIN_PASSWORD` |
-| `RESEND_API_KEY` | למיילים | מפתח מ-resend.com |
+| `BREVO_API_KEY` | למיילים | מפתח API מ-Brevo (SMTP & API ← API keys), מתחיל ב-`xkeysib-` |
+| `RESEND_API_KEY` | חלופה | מפתח מ-resend.com (משמש רק אם אין `BREVO_API_KEY`) |
 | `MAIL_FROM` | למיילים | למשל `ISTC <noreply@istc.org.il>`. הדומיין צריך להיות מאומת ב-Resend |
 | `NOTIFY_EMAIL` | לא | לאן לשלוח התראה על כל נרשם חדש ועל כל פנייה |
 | `REPLY_TO` | לא | כתובת לתשובות על מיילים לנרשמים |

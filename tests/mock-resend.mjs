@@ -8,7 +8,7 @@ http.createServer((req, res) => {
   req.on('data', c => b += c);
   req.on('end', () => {
     const all = JSON.parse(fs.readFileSync(log));
-    all.push({ path: req.url, auth: req.headers.authorization, body: JSON.parse(b || 'null') });
+    all.push({ path: req.url, auth: req.headers.authorization || req.headers['api-key'], body: JSON.parse(b || 'null') });
     fs.writeFileSync(log, JSON.stringify(all, null, 1));
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(req.url.includes('batch') ? { data: [] } : { id: 'test' }));

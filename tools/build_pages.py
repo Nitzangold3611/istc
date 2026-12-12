@@ -90,7 +90,7 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261212k">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261212l">
 </head>
 <body data-page="{page_id}">
 {header(active)}
@@ -100,10 +100,10 @@ def page(fname, page_id, title, desc, active, body, extra_js=''):
   </main>
 
 {FOOTER}
-  <script src="assets/js/main.js?v=20261212k"></script>
-  <script src="assets/js/hero.js?v=20261212k"></script>
-  <script src="assets/js/bg-bugs.js?v=20261212k"></script>
-  <script src="assets/js/site.js?v=20261212k"></script>{extra_js}
+  <script src="assets/js/main.js?v=20261212l"></script>
+  <script src="assets/js/hero.js?v=20261212l"></script>
+  <script src="assets/js/bg-bugs.js?v=20261212l"></script>
+  <script src="assets/js/site.js?v=20261212l"></script>{extra_js}
 </body>
 </html>
 '''
@@ -199,5 +199,5 @@ page('rules.html', 'rules', 'כללי התחרות | ISTC', 'כללי ומבנה
 page('awards.html', 'awards', 'הפרסים | ISTC', 'הפרסים בתחרות הבדיקות הישראלית ISTC', 'awards.html', AWARDS)
 page('archive.html', 'archive', 'ארכיון התחרות | ISTC', 'ארכיון תחרות הבדיקות הישראלית ISTC – דוחות מוקדמות וגמר', 'archive.html', ARCHIVE)
 page('register.html', 'register', 'הרשמה | ISTC', 'הרשמה לתחרות הבדיקות הישראלית ISTC', '', REGISTER,
-     '\n  <script src="assets/js/register.js?v=20261212k"></script>')
+     '\n  <script src="assets/js/register.js?v=20261212l"></script>')
 print('pages built')
