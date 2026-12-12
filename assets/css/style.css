@@ -58,11 +58,15 @@ p { margin: 0 0 1em; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand img { width: 104px; height: auto; }
 .brand-text { font-size: .8rem; line-height: 1.25; color: var(--muted); font-weight: 500; border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
-.nav { display: flex; align-items: center; gap: 2px; }
-.nav a { text-decoration: none; color: var(--ink); font-weight: 500; padding: 8px 14px; border-radius: 8px; }
-.nav a:hover { color: var(--primary); background: var(--surface); }
-.nav a[aria-current="page"] { color: var(--primary); font-weight: 700; }
-.nav a.nav-ext { border: 1.5px solid var(--line); margin-inline-start: 8px; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { text-decoration: none; color: var(--navy); font-weight: 700; font-size: 1.05rem; padding: 9px 18px; border-radius: 999px; transition: background .15s, color .15s; }
+.nav a:hover { color: var(--primary); background: #fff; }
+.nav a[aria-current="page"] { color: #fff; background: var(--primary); box-shadow: 0 6px 16px rgba(51, 70, 240, .28); }
+@media (min-width: 901px) {
+  .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .header-inner .brand { justify-self: start; }
+  .nav { justify-self: center; padding: 5px; background: rgba(255, 255, 255, .7); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 24px rgba(20, 32, 107, .06); }
+}
 .nav-toggle { display: none; background: none; border: 0; font-size: 1.8rem; color: var(--navy); cursor: pointer; padding: 6px; }
 
 /* ---------- Buttons ---------- */
@@ -316,7 +320,7 @@ h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
   .nav-toggle { display: block; }
   .nav { position: absolute; top: 100%; inset-inline: 0; background: var(--bg); flex-direction: column; align-items: stretch; padding: 10px 4%; border-bottom: 1px solid var(--line); display: none; }
   .nav.is-open { display: flex; }
-  .nav a.nav-ext { margin: 6px 0 0; text-align: center; }
+  .nav a { border-radius: 10px; }
   .brand-text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

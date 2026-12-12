@@ -201,7 +201,7 @@
     a.textContent = 'הרשמה';
     a.dataset.reg = '1';
     if (location.pathname.endsWith('register.html')) a.setAttribute('aria-current', 'page');
-    navEl.insertBefore(a, navEl.querySelector('.nav-ext'));
+    navEl.append(a);
   }
 
   async function load() {
