@@ -240,31 +240,7 @@
         ]
       }
     ],
-    "image": "assets/img/awards-2026.png",
-    "pastTitle": "פרסי התחרות – ISTC 2023",
-    "past": [
-      {
-        "place": 1,
-        "title": "הפרס לצוות הזוכה במקום הראשון",
-        "items": [
-          "טיסה, אירוח והשתתפות ביומיים של [כנס Agile Testing Days 2023](https://agiletestingdays.com/) שמתקיים בפוטסדאם, גרמניה בנובמבר 2022."
-        ]
-      },
-      {
-        "place": 2,
-        "title": "פרס למקום השני",
-        "items": [
-          "קורס מקצועי (עד 40 שעות) ו-Apple Airpods pro בחסות מכללת ג'ון ברייס."
-        ]
-      },
-      {
-        "place": 3,
-        "title": "פרס למקום השלישי",
-        "items": [
-          "קורס מקצועי (עד 40 שעות) בחסות מכללת ג'ון ברייס."
-        ]
-      }
-    ]
+    "image": "assets/img/awards-2026.png"
   },
   "archive": {
     "title": "ארכיון התחרות",

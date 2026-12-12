@@ -174,8 +174,6 @@
   function awards(a) {
     pageHero(a.title, a.subtitle);
     set('awards-content', podium(a.places) + (a.image ? `<img class="awards-img" src="${esc(safeUrl(a.image))}" alt="${esc(a.subtitle)}" loading="lazy">` : ''));
-    set('past-awards', a.past?.length ? `
-      <div class="section-head"><h2>${esc(a.pastTitle)}</h2></div>${podium(a.past)}` : '');
   }
 
   function archive(a) {

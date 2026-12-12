@@ -277,10 +277,7 @@
       { k: 'title', l: 'כותרת העמוד' }, { k: 'subtitle', l: 'תת-כותרת' },
       { k: 'places', l: 'הפרסים השנה', t: 'list', itemName: 'מקום', title: 'title', add: { place: 1, title: '', items: [] },
         item: [{ k: 'place', l: 'מקום', t: 'select', options: ['1', '2', '3'] }, { k: 'title', l: 'כותרת' }, { k: 'items', l: 'פרסים', t: 'strings', itemName: 'פרס' }] },
-      { k: 'image', l: 'תמונת הפרסים', t: 'image' },
-      { k: 'pastTitle', l: 'כותרת פרסי העבר' },
-      { k: 'past', l: 'פרסי העבר', t: 'list', itemName: 'מקום', title: 'title', add: { place: 1, title: '', items: [] },
-        item: [{ k: 'place', l: 'מקום', t: 'select', options: ['1', '2', '3'] }, { k: 'title', l: 'כותרת' }, { k: 'items', l: 'פרסים', t: 'strings', itemName: 'פרס' }] }]]],
+      { k: 'image', l: 'תמונת הפרסים', t: 'image' }]]],
     archive: [['archive', 'ארכיון התחרות', 'שנים, דוחות וסרטונים', [
       { k: 'title', l: 'כותרת העמוד' }, { k: 'subtitle', l: 'תת-כותרת' },
       { k: 'years', l: 'שנים', t: 'list', itemName: 'שנה', title: 'year', add: { year: '', subtitle: '', note: '', video: '', reports: [{ label: 'דוח מוקדמות', url: '' }, { label: 'דוח גמר', url: '' }] },
