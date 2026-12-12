@@ -184,6 +184,8 @@ p { margin: 0 0 1em; }
 .social svg { width: 19px; height: 19px; fill: var(--navy); }
 .social a:hover { border-color: var(--primary); }
 .copyright { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 18px; text-align: center; font-size: .85rem; }
+.built-by { display: block; margin-top: 6px; color: var(--muted); }
+.built-by a { color: var(--primary); font-weight: 700; }
 
 /* ---------- Awards ---------- */
 .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: end; }
