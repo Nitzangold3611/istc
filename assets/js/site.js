@@ -42,13 +42,18 @@
         <ul class="rounds">${a.rounds.map(x => `<li>${x.date ? `<span class="round-date">${esc(x.date)}</span>` : ''}<span>${md(x.text)}</span></li>`).join('')}</ul>` : ''}
         ${(a.paragraphs || []).map(p => `<p class="publish-links">${md(p)}</p>`).join('')}
       </div>
-      ${a.image ? `<img src="${esc(safeUrl(a.image))}" alt="" loading="lazy" width="1600" height="1200">` : ''}`);
+      ${heroVideoId ? '<div class="about-game" id="about-game" aria-live="polite"></div>'
+        : a.image ? `<img src="${esc(safeUrl(a.image))}" alt="" loading="lazy" width="1600" height="1200">` : ''}`);
   }
 
+  let heroVideoId = '';
   // YouTube id from any link form: watch?v=, youtu.be/, shorts/, embed/, live/ or a bare id
   function ytId(v) {
     v = String(v || '').trim();
     if (/^[\w-]{11}$/.test(v)) return v;
+    // embed code (<iframe src=".../embed/ID">) or any text containing a YouTube link
+    const any = v.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v)\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
+    if (any) return any[1];
     try {
       const u = new URL(v);
       if (/youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12);
@@ -62,6 +67,7 @@
     const sec = $('video');
     const id = ytId(v?.url);
     if (!sec) return;
+    if (document.body.dataset.page === 'home') { sec.hidden = true; return; } // shown in the hero instead
     sec.hidden = !id;
     if (!id) return;
     set('video-content', `
@@ -216,7 +222,7 @@
     const page = document.body.dataset.page;
     nav(c);
     footer(c.footer);
-    if (page === 'home') { hero(c); about(c.about); video(c.video); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); contact(c.contact); }
+    if (page === 'home') { heroVideoId = ytId(c.video?.url); hero(c); about(c.about); video(c.video); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); contact(c.contact); }
     if (page === 'rules') rules(c.rules);
     if (page === 'awards') awards(c.awards);
     if (page === 'archive') archive(c.archive);

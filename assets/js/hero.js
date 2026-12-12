@@ -3,11 +3,33 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let stop = () => {};
+  function ytId(v) {
+    v = String(v || '').trim();
+    if (/^[\w-]{11}$/.test(v)) return v;
+    // embed code (<iframe src=".../embed/ID">) or any text containing a YouTube link
+    const any = v.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v)\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
+    if (any) return any[1];
+    try {
+      const u = new URL(v);
+      if (/youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12);
+      if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0, 11);
+      const m = u.pathname.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/);
+      return m ? m[1] : '';
+    } catch { return ''; }
+  }
   document.addEventListener('istc:content', e => {
-    const el = document.getElementById('hero-visual');
-    if (!el) return;
-    stop(); el.innerHTML = '';
-    stop = bugHunt(el, e.detail) || (() => {});
+    const hv = document.getElementById('hero-visual');
+    if (!hv) return;
+    stop(); hv.innerHTML = '';
+    const id = ytId(e.detail.video?.url);
+    const gameEl = id ? document.getElementById('about-game') : hv;
+    if (id) {
+      // video in the hero (same size as the game window), game moves to the "about" section
+      const q = `autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1&rel=0&modestbranding=1`;
+      hv.innerHTML = `<div class="hero-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?${q}" title="${esc(e.detail.video.title || 'ISTC')}"
+        allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    }
+    if (gameEl) stop = bugHunt(gameEl, e.detail) || (() => {});
   });
 
   // ---------- C: bug hunt – catch the bugs in the app window ----------
