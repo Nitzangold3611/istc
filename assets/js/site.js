@@ -114,7 +114,8 @@
         ${c.address ? `<li><span class="cd-label">כתובת</span>${esc(c.address)}</li>` : ''}
         ${c.email ? `<li><span class="cd-label">מייל</span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
         ${c.phone ? `<li><span class="cd-label">טלפון</span><a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></li>` : ''}
-      </ul>`);
+      </ul>
+      <img class="contact-art" src="assets/img/contact-illustration.svg" alt="" width="480" height="340" loading="lazy">`);
     const q = c.mapQuery || c.address;
     const map = $('map');
     if (map) {

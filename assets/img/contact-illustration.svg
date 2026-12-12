@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-label="איור: מסמך בדיקות, הודעה ובאג שנתפס בזכוכית מגדלת">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3346f0"/><stop offset="1" stop-color="#14206b"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#14206b" flood-opacity=".14"/>
+    </filter>
+  </defs>
+
+  <!-- soft background shapes -->
+  <circle cx="250" cy="180" r="140" fill="#e8ebff"/>
+  <circle cx="400" cy="70" r="34" fill="#ffe3d8"/>
+  <circle cx="70" cy="270" r="22" fill="#dfe4fb"/>
+
+  <!-- test-case sheet -->
+  <g filter="url(#sh)">
+    <rect x="120" y="58" width="200" height="236" rx="18" fill="#fff"/>
+  </g>
+  <rect x="120" y="58" width="200" height="40" rx="18" fill="#f1f3fd"/>
+  <rect x="120" y="80" width="200" height="18" fill="#f1f3fd"/>
+  <circle cx="142" cy="78" r="5" fill="#ff6159"/><circle cx="158" cy="78" r="5" fill="#ffbe2f"/><circle cx="174" cy="78" r="5" fill="#2acb43"/>
+
+  <!-- rows: passed checks -->
+  <g>
+    <rect x="140" y="118" width="22" height="22" rx="6" fill="#20b26b"/>
+    <path d="M145 129l4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="174" y="122" width="120" height="7" rx="3.5" fill="#dfe4fb"/><rect x="174" y="134" width="80" height="6" rx="3" fill="#edf0fb"/>
+  </g>
+  <g>
+    <rect x="140" y="158" width="22" height="22" rx="6" fill="#20b26b"/>
+    <path d="M145 169l4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="174" y="162" width="110" height="7" rx="3.5" fill="#dfe4fb"/><rect x="174" y="174" width="90" height="6" rx="3" fill="#edf0fb"/>
+  </g>
+  <!-- failed row -->
+  <g>
+    <rect x="140" y="198" width="22" height="22" rx="6" fill="#ff5f2e"/>
+    <path d="M146 204l10 10M156 204l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="174" y="202" width="124" height="7" rx="3.5" fill="#ffd9cc"/><rect x="174" y="214" width="70" height="6" rx="3" fill="#ffe9e1"/>
+  </g>
+  <g>
+    <rect x="140" y="238" width="22" height="22" rx="6" fill="none" stroke="#c4cbf5" stroke-width="2.5"/>
+    <rect x="174" y="242" width="100" height="7" rx="3.5" fill="#dfe4fb"/><rect x="174" y="254" width="60" height="6" rx="3" fill="#edf0fb"/>
+  </g>
+
+  <!-- message bubble -->
+  <g filter="url(#sh)">
+    <path d="M300 104h120a20 20 0 0 1 20 20v54a20 20 0 0 1-20 20h-74l-24 20v-20h-22a20 20 0 0 1-20-20v-54a20 20 0 0 1 20-20z" fill="url(#g1)"/>
+  </g>
+  <path d="M326 134h88l-44 30z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="326" y="134" width="88" height="44" rx="6" fill="none" stroke="#fff" stroke-width="3"/>
+
+  <!-- magnifier with bug -->
+  <g transform="translate(46 132)">
+    <circle cx="58" cy="58" r="50" fill="#fff" fill-opacity=".85" stroke="#14206b" stroke-width="9"/>
+    <path d="M94 94l36 36" stroke="#14206b" stroke-width="15" stroke-linecap="round"/>
+    <g transform="translate(40 36) scale(1.15)" color="#ff5f2e">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12 4 9M10 17H3M10 22l-6 3M22 12l6-3M22 17h7M22 22l6 3M13 7l-2-4M19 7l2-4"/></g>
+      <ellipse cx="16" cy="18" rx="7" ry="9" fill="currentColor"/><circle cx="16" cy="8.5" r="4" fill="currentColor"/>
+      <path d="M16 11v16" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+    </g>
+  </g>
+
+  <!-- sparkles -->
+  <path d="M430 236l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#3346f0" opacity=".5"/>
+  <path d="M96 64l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff5f2e" opacity=".6"/>
+</svg>

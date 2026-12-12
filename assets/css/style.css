@@ -143,7 +143,9 @@ p { margin: 0 0 1em; }
 
 /* ---------- Contact ---------- */
 .contact { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); overflow: hidden; }
-.contact-visual { padding: clamp(28px, 4vw, 44px); background: var(--surface); }
+.contact-visual { padding: clamp(28px, 4vw, 44px); background: var(--surface); display: flex; flex-direction: column; }
+.contact-art { width: 100%; max-width: 440px; margin: auto auto 0; padding-top: 24px; }
+@media (max-width: 900px) { .contact-art { max-width: 320px; } }
 .contact-details { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
 .contact-details li { display: flex; gap: 12px; align-items: baseline; }
 .cd-label { color: var(--muted); font-size: .85rem; min-width: 3.6em; }
