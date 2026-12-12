@@ -188,3 +188,15 @@ body.admin { background:
 .btn--danger:hover { background: var(--red); color: #fff; }
 .dialog { border-radius: 24px; }
 table.data th { background: #f4f5ff; }
+
+/* Tasks */
+.tasks-table .task-content { min-width: 260px; max-width: 460px; }
+.tasks-table .is-late { color: #d43c1a; font-weight: 700; }
+.tasks-table .sent { color: #18a058; font-weight: 700; }
+.tasks-table td.empty { text-align: center; color: var(--muted); padding: 28px; }
+.task--done td { color: var(--muted); }
+.task--done .task-content { text-decoration: line-through; }
+.task-status { border-radius: 999px; padding: 5px 10px; font-weight: 700; font-size: .85rem; border: 1px solid var(--line); }
+.task-status--todo { background: #eef1ff; color: #3346f0; }
+.task-status--doing { background: #fff3e8; color: #c2410c; }
+.task-status--done { background: #e8f7ef; color: #18a058; }

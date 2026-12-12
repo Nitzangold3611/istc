@@ -106,6 +106,36 @@
       <div class="sponsors">${s.items.map(i => `<a class="sponsor" href="${esc(safeUrl(i.url))}"${ext(i.url)} title="${esc(i.name)}"><img src="${esc(safeUrl(i.logo))}" alt="${esc(i.name)}"></a>`).join('')}</div>`);
   }
 
+  const SOCIAL = {
+    linkedin: ['LinkedIn', '<svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.84-2.05 3.79-2.05 4.05 0 4.8 2.67 4.8 6.14V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4z"/></svg>'],
+    facebook: ['Facebook', '<svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'],
+    instagram: ['Instagram', '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.3-3.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/></svg>'],
+    tiktok: ['TikTok', '<svg viewBox="0 0 24 24"><path d="M16.6 2c.4 2.6 1.9 4.2 4.4 4.4v3.3a7.6 7.6 0 0 1-4.3-1.3v6.8A6.3 6.3 0 1 1 10.4 9v3.4a3 3 0 1 0 2.9 3V2z"/></svg>'],
+    website: ['אתר', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z"/></svg>'],
+  };
+  function judges(j) {
+    const sec = $('judges');
+    const list = (j?.items || []).filter(x => x.name);
+    if (!sec) return;
+    sec.hidden = !list.length;
+    if (!list.length) return;
+    const initials = n => esc(String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''));
+    set('judges-content', `
+      <div class="section-head"><h2>${esc(j.title || 'שופטי התחרות')}</h2>${j.subtitle ? `<p>${md(j.subtitle)}</p>` : ''}</div>
+      <div class="judges">${list.map(x => {
+        const url = u => { u = String(u || '').trim(); return !u ? '' : /^https?:\/\//i.test(u) ? u : /^[\w.-]+\.[a-z]{2,}/i.test(u) ? `https://${u}` : ''; };
+        const links = Object.entries(SOCIAL).filter(([k]) => url(x[k]))
+          .map(([k, [label, icon]]) => `<a href="${esc(url(x[k]))}" target="_blank" rel="noopener" aria-label="${label} – ${esc(x.name)}" title="${label}">${icon}</a>`).join('');
+        return `<article class="judge">
+          ${x.photo ? `<img class="judge-photo" src="${esc(safeUrl(x.photo))}" alt="${esc(x.name)}" loading="lazy">` : `<div class="judge-photo judge-photo--empty" aria-hidden="true">${initials(x.name)}</div>`}
+          <h3>${esc(x.name)}</h3>
+          ${x.role || x.company ? `<p class="judge-role">${esc(x.role || '')}${x.role && x.company ? '<br>' : ''}${x.company ? `<span>${esc(x.company)}</span>` : ''}</p>` : ''}
+          ${x.bio ? `<div class="judge-bio">${String(x.bio).trim().split(/\n\s*\n/).map(p => `<p>${md(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
+          ${links ? `<div class="judge-social">${links}</div>` : ''}
+        </article>`;
+      }).join('')}</div>`);
+  }
+
   function contact(c) {
     set('contact-text', `
       <h2>${esc(c.title)}</h2>
@@ -221,7 +251,7 @@
     const page = document.body.dataset.page;
     nav(c);
     footer(c.footer);
-    if (page === 'home') { heroVideoId = ytId(c.video?.url); hero(c); about(c.about); video(c.video); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); contact(c.contact); }
+    if (page === 'home') { heroVideoId = ytId(c.video?.url); hero(c); about(c.about); video(c.video); schedule(c.schedule); stats(c.stats); sponsors(c.sponsors); judges(c.judges); contact(c.contact); }
     if (page === 'rules') rules(c.rules);
     if (page === 'awards') awards(c.awards);
     if (page === 'archive') archive(c.archive);

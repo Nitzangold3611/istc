@@ -12,7 +12,7 @@
       else if (k in el && k !== 'list' && k !== 'type') el[k] = v;
       else el.setAttribute(k, v === true ? '' : v);
     }
-    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(c));
+    for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(c));
     return el;
   };
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -86,7 +86,7 @@
   async function loadForms() { S.forms = await api('GET', '/admin/forms'); }
 
   // ---------- router ----------
-  const TITLES = { home: 'דף הבית', rules: 'כללי התחרות', awards: 'הפרסים', archive: 'ארכיון', forms: 'טפסי הרשמה', registrants: 'נרשמים', messages: 'פניות מהאתר', users: 'משתמשים' };
+  const TITLES = { home: 'דף הבית', rules: 'כללי התחרות', awards: 'הפרסים', archive: 'ארכיון', forms: 'טפסי הרשמה', registrants: 'נרשמים', messages: 'פניות מהאתר', users: 'משתמשים', tasks: 'משימות' };
   window.addEventListener('hashchange', () => {
     if (S.formDirty && !confirm('יש שינויים בטופס שלא נשמרו. לעזוב בלי לשמור?')) { history.back(); return; }
     S.formDirty = false;
@@ -105,6 +105,7 @@
     if (tab === 'forms') return arg ? formEditor(arg, view) : loadForms().then(() => formsList(view));
     if (tab === 'registrants') return loadForms().then(() => registrants(arg, view));
     if (tab === 'messages') return messages(view);
+    if (tab === 'tasks') return tasks(view);
     if (tab === 'users') return users(view);
   }
 
@@ -281,6 +282,13 @@
         { k: 'title', l: 'כותרת' }, { k: 'subtitle', l: 'תת-כותרת' },
         { k: 'items', l: 'נותני חסות', t: 'list', itemName: 'נותן חסות', title: 'name', add: { name: '', url: '', logo: '' },
           item: [{ k: 'name', l: 'שם' }, { k: 'url', l: 'קישור לאתר', ltr: true }, { k: 'logo', l: 'לוגו', t: 'image' }] }]],
+      ['judges', 'שופטים', 'מוצג מתחת לנותני החסות, 4 בשורה', [
+        { k: 'title', l: 'כותרת' }, { k: 'subtitle', l: 'תת-כותרת' },
+        { k: 'items', l: 'שופטים', t: 'list', itemName: 'שופט/ת', title: 'name', add: { name: '', role: '', company: '', photo: '', bio: '', linkedin: '', facebook: '', instagram: '', tiktok: '', website: '' },
+          item: [{ k: 'name', l: 'שם מלא' }, { k: 'role', l: 'טייטל (תפקיד)' }, { k: 'company', l: 'מקום עבודה' },
+            { k: 'photo', l: 'תמונה', t: 'image', hint: 'מומלץ תמונה ריבועית' }, { k: 'bio', l: 'ביוגרפיה', t: 'md', rows: 4 },
+            { k: 'linkedin', l: 'LinkedIn', ltr: true }, { k: 'facebook', l: 'Facebook', ltr: true }, { k: 'instagram', l: 'Instagram', ltr: true },
+            { k: 'tiktok', l: 'TikTok', ltr: true }, { k: 'website', l: 'אתר אינטרנט', ltr: true, hint: 'רק רשתות שימולאו יוצגו באתר' }] }]],
       ['contact', 'צור קשר, כתובת ומפה', 'מופיע בתחתית העמוד', null],
       ['footer', 'תחתית האתר', 'טקסט ורשתות חברתיות', [
         { k: 'youtube', l: 'YouTube', ltr: true }, { k: 'facebook', l: 'Facebook', ltr: true }, { k: 'x', l: 'X (Twitter)', ltr: true },
@@ -696,6 +704,103 @@
         if (!confirm('למחוק את הפנייה?')) return;
         await api('DELETE', `/admin/messages/${m.id}`); e.target.closest('.msg').remove(); toast('נמחק');
       } }, 'מחיקה')))));
+  }
+
+  // ---------- tasks ----------
+  const TASK_STATUS = { todo: 'לביצוע', doing: 'בתהליך', done: 'בוצעה' };
+  const heDate = d => d ? d.split('-').reverse().join('.') : '';
+  const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  async function tasks(view) {
+    const data = await api('GET', '/admin/tasks');
+    const F = { status: 'open', person: '' };
+    $('#top-actions').append(h('button', { class: 'btn btn--blue', onclick: () => taskDialog(null) }, '+ משימה חדשה'));
+
+    // people list
+    const peopleIn = h('textarea', { rows: 4, value: data.people.join('\n'), placeholder: 'שם אחד בכל שורה' });
+    const peoplePanel = panel('רשימת אחראים', `${data.people.length} שמות · מהם בוחרים אחראי לכל משימה`, h('div', { class: 'list' },
+      field('שמות', peopleIn, 'שם אחד בכל שורה'),
+      h('button', { class: 'btn btn--blue', style: 'justify-self:start', onclick: async () => {
+        try { const r = await api('PUT', '/admin/task-people', { people: peopleIn.value }); data.people = r.people; toast('הרשימה נשמרה'); route(); } catch (e) { toast(e.message, true); }
+      } }, 'שמירת הרשימה')), !data.people.length);
+
+    const statusSel = h('select', { onchange: e => { F.status = e.target.value; render(); } },
+      h('option', { value: 'open', selected: true }, 'משימות פתוחות'), h('option', { value: '' }, 'כל המשימות'),
+      ...Object.entries(TASK_STATUS).map(([k, v]) => h('option', { value: k }, v)));
+    const personSel = h('select', { onchange: e => { F.person = e.target.value; render(); } },
+      h('option', { value: '' }, 'כל האחראים'), ...data.people.map(p => h('option', { value: p }, p)));
+    const count = h('span', { class: 'count' });
+    const tbody = h('tbody');
+    const table = h('table', { class: 'data tasks-table' },
+      h('thead', {}, h('tr', {}, ...['סטטוס', 'אחראי', 'משימה', 'תאריך ביצוע', 'תזכורת', ''].map(t => h('th', {}, t)))), tbody);
+
+    function render() {
+      const today = todayIso();
+      const list = data.tasks
+        .filter(t => !F.status || (F.status === 'open' ? t.status !== 'done' : t.status === F.status))
+        .filter(t => !F.person || t.assignee === F.person)
+        .sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      count.textContent = `${list.length} משימות`;
+      tbody.replaceChildren(...(list.length ? list.map(t => {
+        const late = t.status !== 'done' && t.dueDate && t.dueDate < today;
+        return h('tr', { class: `task task--${t.status}` },
+          h('td', {}, h('select', { class: `task-status task-status--${t.status}`, onchange: async e => {
+            try { Object.assign(t, await api('PUT', `/admin/tasks/${t.id}`, { ...t, status: e.target.value })); toast('הסטטוס עודכן'); render(); } catch (err) { toast(err.message, true); }
+          } }, ...Object.entries(TASK_STATUS).map(([k, v]) => h('option', { value: k, selected: t.status === k }, v)))),
+          h('td', { class: 'nowrap' }, t.assignee || '—'),
+          h('td', { class: 'task-content' }, t.content),
+          h('td', { class: 'nowrap' + (late ? ' is-late' : '') }, t.dueDate ? heDate(t.dueDate) + (late ? ' · באיחור' : '') : '—'),
+          h('td', { class: 'nowrap' }, t.reminderDate ? [heDate(t.reminderDate), h('br'), h('small', { class: 'mono' }, t.reminderEmail),
+            t.reminderSentAt ? [h('br'), h('small', { class: 'sent' }, '✓ נשלחה')] : null] : '—'),
+          h('td', { class: 'nowrap' },
+            h('button', { class: 'btn btn--outline btn-sm', onclick: () => taskDialog(t) }, 'עריכה'), ' ',
+            h('button', { class: 'btn btn--outline btn-sm', onclick: async () => {
+              try { const c = await api('POST', '/admin/tasks', { ...t, status: 'todo' }); data.tasks.push(c); toast('המשימה שוכפלה'); render(); taskDialog(c); } catch (e) { toast(e.message, true); }
+            } }, 'שכפול'), ' ',
+            h('button', { class: 'icon-btn danger', title: 'מחיקה', style: 'display:inline-grid;vertical-align:middle', onclick: async () => {
+              if (!confirm('למחוק את המשימה?')) return;
+              try { await api('DELETE', `/admin/tasks/${t.id}`); data.tasks = data.tasks.filter(x => x.id !== t.id); toast('נמחק'); render(); } catch (e) { toast(e.message, true); }
+            } }, '✕')));
+      }) : [h('tr', {}, h('td', { colspan: 6, class: 'empty' }, data.tasks.length ? 'אין משימות שמתאימות לסינון.' : 'אין עדיין משימות. לחצו על "+ משימה חדשה".'))]));
+    }
+
+    function taskDialog(t) {
+      const isNew = !t;
+      const f = t ? { ...t } : { assignee: data.people[0] || '', content: '', dueDate: '', reminderDate: '', reminderEmail: localStorage.getItem('istc-task-email') || S.me.email, status: 'todo' };
+      const people = f.assignee && !data.people.includes(f.assignee) ? [f.assignee, ...data.people] : data.people;
+      const dlg = h('dialog', { class: 'dialog' });
+      const form = h('form', { onsubmit: async e => {
+        e.preventDefault();
+        try {
+          const saved = isNew ? await api('POST', '/admin/tasks', f) : await api('PUT', `/admin/tasks/${t.id}`, f);
+          if (f.reminderEmail) try { localStorage.setItem('istc-task-email', f.reminderEmail); } catch {}
+          if (isNew) data.tasks.push(saved); else Object.assign(t, saved);
+          dlg.close(); toast(isNew ? 'המשימה נוספה' : 'המשימה עודכנה'); render();
+        } catch (err) { toast(err.message, true); }
+      } },
+        h('div', { class: 'dialog-head' }, h('h2', {}, isNew ? 'משימה חדשה' : 'עריכת משימה')),
+        people.length ? field('אחראי לביצוע', h('select', { onchange: e => { f.assignee = e.target.value; } },
+          h('option', { value: '' }, '— בחירה —'), ...people.map(p => h('option', { value: p, selected: p === f.assignee }, p))))
+          : h('p', { class: 'note' }, '⚠️ רשימת האחראים ריקה. אפשר להוסיף שמות בפאנל "רשימת אחראים".'),
+        field('תוכן המשימה', h('textarea', { rows: 4, required: true, value: f.content, oninput: e => { f.content = e.target.value; } })),
+        h('div', { class: 'grid2' },
+          field('תאריך לביצוע', h('input', { type: 'date', dir: 'ltr', value: f.dueDate, onchange: e => { f.dueDate = e.target.value; } })),
+          field('סטטוס', h('select', { onchange: e => { f.status = e.target.value; } }, ...Object.entries(TASK_STATUS).map(([k, v]) => h('option', { value: k, selected: f.status === k }, v)))),
+          field('תאריך תזכורת', h('input', { type: 'date', dir: 'ltr', value: f.reminderDate, onchange: e => { f.reminderDate = e.target.value; } }), 'התזכורת נשלחת במייל ב-08:00 בבוקר של התאריך'),
+          field('מייל לתזכורת', h('input', { type: 'email', dir: 'ltr', value: f.reminderEmail, oninput: e => { f.reminderEmail = e.target.value; } }))),
+        S.me.mail ? null : h('p', { class: 'note' }, '⚠️ שליחת מיילים עדיין לא מחוברת. התזכורות יישלחו רק אחרי החיבור.'),
+        t?.reminderSentAt ? h('p', { class: 'note' }, `התזכורת כבר נשלחה. שינוי של תאריך התזכורת או של המייל ישלח אותה שוב.`) : null,
+        h('div', { class: 'dialog-actions' },
+          h('button', { type: 'button', class: 'btn btn--outline', onclick: () => dlg.close() }, 'ביטול'),
+          h('button', { type: 'submit', class: 'btn btn--blue' }, isNew ? 'הוספה' : 'שמירה')));
+      dlg.append(form);
+      dlg.addEventListener('close', () => dlg.remove());
+      document.body.append(dlg);
+      dlg.showModal();
+    }
+
+    view.append(peoplePanel, h('div', { class: 'toolbar' }, statusSel, personSel, count), h('div', { class: 'table-wrap' }, table));
+    render();
   }
 
   // ---------- users ----------

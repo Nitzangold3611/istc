@@ -4,6 +4,7 @@ import defaults from '../../data/default-content.json' with { type: 'json' };
 import { store, listAll } from './lib/store.mjs';
 import { readSession, makeSession, sessionCookie, clearCookie, login, listUsers, saveUser, deleteUser, getUser, checkPassword, passwordVersion, cleanSecret } from './lib/auth.mjs';
 import { mailReady, sendOne, sendMany, fill, compose, cleanEmailHtml } from './lib/mail.mjs';
+import { loadTasks, saveTasks, cleanTask, sendDueReminders } from './lib/tasks.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -391,6 +392,41 @@ on('PUT', '/api/admin/notify', async req => {
   await (await store('site')).setJSON('notify', out);
   return json(out);
 }, true);
+
+// Admin – tasks (reminders are emailed by the scheduled function task-reminders)
+on('GET', '/api/admin/tasks', async () => json(await loadTasks()), true);
+on('POST', '/api/admin/tasks', async req => {
+  const d = await loadTasks();
+  const t = cleanTask(await body(req));
+  t.id = newId();
+  d.tasks.push(t);
+  await saveTasks(d);
+  return json(t, 201);
+}, true);
+on('PUT', '/api/admin/tasks/:id', async (req, { id }) => {
+  const d = await loadTasks();
+  const i = d.tasks.findIndex(t => t.id === id);
+  if (i < 0) return fail('המשימה לא נמצאה', 404);
+  d.tasks[i] = cleanTask(await body(req), d.tasks[i]);
+  await saveTasks(d);
+  return json(d.tasks[i]);
+}, true);
+on('DELETE', '/api/admin/tasks/:id', async (req, { id }) => {
+  const d = await loadTasks();
+  d.tasks = d.tasks.filter(t => t.id !== id);
+  await saveTasks(d);
+  return json({ ok: true });
+}, true);
+on('PUT', '/api/admin/task-people', async req => {
+  const b = await body(req);
+  const d = await loadTasks();
+  d.people = [...new Set((Array.isArray(b.people) ? b.people : String(b.people || '').split(/[\n,]+/))
+    .map(x => String(x).trim().slice(0, 120)).filter(Boolean))].slice(0, 100);
+  await saveTasks(d);
+  return json({ people: d.people });
+}, true);
+// manual trigger (also used by the local tests)
+on('POST', '/api/admin/tasks/send-reminders', async req => json(await sendDueReminders(new Date(), new URL(req.url).origin)), true);
 
 // Admin – contact messages
 on('GET', '/api/admin/messages', async () => {

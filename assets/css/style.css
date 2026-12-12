@@ -141,6 +141,23 @@ p { margin: 0 0 1em; }
 /* ---------- Sponsors ---------- */
 .sponsors { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .sponsors > * { flex: 0 1 180px; min-width: 140px; }
+/* Judges: 4 per row on desktop */
+.judges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.judge { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 26px 22px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; box-shadow: 0 12px 36px rgba(51, 70, 240, .08); }
+.judge-photo { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; margin-bottom: 14px; border: 4px solid #fff; box-shadow: 0 0 0 2px var(--primary), 0 10px 24px rgba(20, 32, 107, .15); }
+.judge-photo--empty { display: grid; place-items: center; background: var(--surface); color: var(--primary); font-size: 2rem; font-weight: 800; }
+.judge h3 { margin: 0; font-size: 1.2rem; color: var(--navy); }
+.judge-role { margin: 4px 0 0; font-weight: 700; color: var(--primary); font-size: .95rem; line-height: 1.4; }
+.judge-role span { color: var(--muted); font-weight: 500; }
+.judge-bio { margin-top: 12px; color: var(--ink); font-size: .93rem; line-height: 1.6; }
+.judge-bio p { margin: 0 0 8px; }
+.judge-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; padding-top: 14px; }
+.judge-social a { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--navy); transition: background .15s, color .15s; }
+.judge-social a:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.judge-social svg { width: 17px; height: 17px; fill: currentColor; }
+.judge-social svg[fill="none"] { fill: none; }
+@media (max-width: 1100px) { .judges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .judges { grid-template-columns: minmax(0, 1fr); } }
 .sponsor { display: flex; align-items: center; justify-content: center; height: 96px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s; }
 .sponsor:hover { border-color: var(--primary); }
 .sponsor img { max-height: 58px; width: auto; object-fit: contain; }
