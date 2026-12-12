@@ -95,7 +95,7 @@ async function call(path, body) {
 
 // msg: {to, subject, html?, text?, replyTo?} – html is a full document (from compose); plain text gets wrapped
 const payload = m => ({
-  from: process.env.MAIL_FROM, to: [m.to], subject: m.subject,
+  from: process.env.MAIL_FROM, to: Array.isArray(m.to) ? m.to : [m.to], subject: m.subject,
   html: m.html || emailLayout(textToHtml(m.text)), text: m.text || htmlToText(m.html),
   ...(m.replyTo || process.env.REPLY_TO ? { reply_to: m.replyTo || process.env.REPLY_TO } : {}),
 });

@@ -225,6 +225,26 @@
     return box;
   }
 
+  // Who gets an email for each new contact message / registration
+  function notifyPanel(kind, title, hint) {
+    const input = h('input', { type: 'text', dir: 'ltr', placeholder: 'name@example.com, other@example.com' });
+    const status = h('small', { class: 'hint' });
+    const show = n => {
+      input.value = (n[kind] || []).join(', ');
+      status.textContent = n[kind]?.length ? '' : n.envFallback?.length ? `כרגע נשלח לכתובת מההגדרות ב-Netlify: ${n.envFallback.join(', ')}` : 'כרגע לא נשלחות התראות במייל.';
+    };
+    api('GET', '/admin/notify').then(show).catch(() => {});
+    const save = h('button', { class: 'btn btn--blue', style: 'justify-self:start', onclick: async () => {
+      try {
+        const cur = await api('GET', '/admin/notify');
+        const n = await api('PUT', '/admin/notify', { contact: cur.contact, registration: cur.registration, [kind]: input.value });
+        show({ ...n, envFallback: cur.envFallback }); toast('נשמר');
+      } catch (e) { toast(e.message, true); }
+    } }, 'שמירה');
+    const note = S.me.mail ? null : h('p', { class: 'note' }, '⚠️ שליחת מיילים עדיין לא מחוברת, ולכן ההתראות יתחילו להישלח רק אחרי החיבור. בינתיים הכול נשמר כאן באזור הניהול.');
+    return panel(title, 'אפשר כמה כתובות, מופרדות בפסיק', h('div', { class: 'list' }, field('כתובות מייל', input, hint), status, note, save));
+  }
+
   function panel(title, sub, body, open = false) {
     return h('details', { class: 'panel', open }, h('summary', {}, title, sub ? h('small', {}, sub) : null), h('div', { class: 'panel-body' }, body));
   }
@@ -413,7 +433,7 @@
         h('a', { class: 'btn btn--outline btn-sm', href: `#registrants/${f.year}` }, 'נרשמים'),
         h('a', { class: 'btn btn--outline btn-sm', href: `register.html?year=${f.year}`, target: '_blank', rel: 'noopener' }, 'צפייה')))))
       : h('div', { class: 'card empty' }, 'עדיין אין טפסי הרשמה. צרו את הטופס הראשון למטה.'));
-    view.append(newFormBox);
+    view.append(newFormBox, notifyPanel('registration', 'מייל להתראות על נרשמים חדשים', 'על כל הרשמה חדשה יישלח מייל עם פרטי הנרשם לכתובות האלה.'));
   }
 
   const TYPES = [['text', 'טקסט קצר'], ['textarea', 'טקסט ארוך'], ['email', 'מייל'], ['tel', 'טלפון'], ['number', 'מספר'], ['date', 'תאריך'],
@@ -665,6 +685,7 @@
 
   // ---------- messages ----------
   async function messages(view) {
+    view.append(notifyPanel('contact', 'מייל לקבלת פניות מצור קשר', 'כל פנייה חדשה תישלח לכתובות האלה. "השב" במייל עונה ישירות לפונה.'));
     const list = await api('GET', '/admin/messages');
     if (!list.length) return view.append(h('div', { class: 'card empty' }, 'אין פניות חדשות מטופס צור קשר.'));
     list.forEach(m => view.append(h('div', { class: 'card msg' },

@@ -1,6 +1,6 @@
 """End-to-end test of the admin + registration flow against the LOCAL dev server.
 Start first:  node tests/mock-resend.mjs  and
-RESEND_API_URL=http://localhost:8899 RESEND_API_KEY=re_test MAIL_FROM='ISTC <noreply@istc.org.il>' NOTIFY_EMAIL=n@example.com node tools/dev-server.mjs
+RESEND_API_URL=http://localhost:8899 RESEND_API_KEY=re_test MAIL_FROM='ISTC <noreply@istc.org.il>' NOTIFY_EMAIL=nitzan@example.com node tools/dev-server.mjs
 Run:  python3 tests/e2e-admin.py      (needs: pip install playwright && playwright install chromium)"""
 import asyncio, json, os, csv, io, re
 from playwright.async_api import async_playwright, expect
@@ -108,7 +108,7 @@ async def main():
         ok('home shows 4th round', await pub.locator('.rounds li', has_text='20.04').count() == 1)
         ok('home shows address', await pub.locator('.contact-details', has_text='רחוב הבודקים 1').count() == 1)
         ok('map section shown', await pub.locator('#map iframe').count() == 1)
-        vsrc = await pub.locator('#video iframe').get_attribute('src') if await pub.locator('#video iframe').count() else ''
+        vsrc = await pub.locator('#hero-visual iframe').get_attribute('src') if await pub.locator('#hero-visual iframe').count() else ''
         ok('home shows YouTube video', 'youtube-nocookie.com/embed/XgoCh1SdQVU' in vsrc, vsrc)
         reg_btn = pub.locator('.hero-copy a.btn--primary')
         ok('registration button shown', await reg_btn.count() == 1 and '2027' in (await reg_btn.get_attribute('href')))

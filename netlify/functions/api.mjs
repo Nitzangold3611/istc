@@ -18,6 +18,18 @@ async function body(req) {
   try { return await req.json(); } catch { return {}; }
 }
 
+// ---------------- notification recipients (set in the admin; fall back to NOTIFY_EMAIL) ----------------
+const splitEmails = v => [...new Set(String(v || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean))];
+async function getNotify() {
+  const saved = await (await store('site')).get('notify', { type: 'json' });
+  return { contact: saved?.contact || [], registration: saved?.registration || [] };
+}
+async function notifyTo(kind) {
+  const n = await getNotify();
+  const list = n[kind]?.length ? n[kind] : splitEmails(process.env.NOTIFY_EMAIL);
+  return list.filter(e => EMAIL_RE.test(e));
+}
+
 // ---------------- content ----------------
 async function getContent() {
   const s = await store('site');
@@ -199,9 +211,10 @@ on('POST', '/api/register', async req => {
       const c = form.confirmation;
       await sendOne({ to: email, ...compose({ subject: c.subject, html: c.html, text: c.body }, values, form.fields) });
     }
-    if (process.env.NOTIFY_EMAIL) {
+    const regTo = await notifyTo('registration');
+    if (regTo.length) {
       const lines = form.fields.map(f => `${f.label}: ${Array.isArray(values[f.id]) ? values[f.id].join(', ') : values[f.id] === true ? 'כן' : values[f.id] === false ? 'לא' : values[f.id]}`);
-      await sendOne({ to: process.env.NOTIFY_EMAIL, subject: `[ISTC] נרשם/ה חדש/ה לתחרות ${year}`, text: lines.join('\n') });
+      await sendOne({ to: regTo, subject: `[ISTC] נרשם/ה חדש/ה לתחרות ${year}`, text: lines.join('\n') });
     }
   } catch (e) { console.error('mail', e); }
   return json({ ok: true, message: form.successMessage });
@@ -218,7 +231,8 @@ on('POST', '/api/contact', async req => {
   const id = newId();
   await (await store('messages')).setJSON(id, { id, name, email, subject, message, createdAt: new Date().toISOString() });
   try {
-    if (process.env.NOTIFY_EMAIL) await sendOne({ to: process.env.NOTIFY_EMAIL, subject: `[ISTC] פנייה חדשה מאתר ISTC: ${subject || name}`, text: `שם: ${name}\nמייל: ${email}\nנושא: ${subject}\n\n${message}`, replyTo: email });
+    const contactTo = await notifyTo('contact');
+    if (contactTo.length) await sendOne({ to: contactTo, subject: `[ISTC] פנייה חדשה מאתר ISTC: ${subject || name}`, text: `שם: ${name}\nמייל: ${email}\nנושא: ${subject}\n\n${message}`, replyTo: email });
   } catch (e) { console.error('mail', e); }
   return json({ ok: true });
 });
@@ -361,6 +375,21 @@ on('POST', '/api/admin/email', async req => {
     await (await store('site')).setJSON(`maillog/${Date.now()}`, { year, subject, sent: r.sent, failed: r.failed, at: new Date().toISOString() });
     return json(r);
   } catch (e) { return fail(e.message, 500); }
+}, true);
+
+// Admin – who gets notified by email (contact form / new registrations)
+on('GET', '/api/admin/notify', async () => json({ ...(await getNotify()), envFallback: splitEmails(process.env.NOTIFY_EMAIL) }), true);
+on('PUT', '/api/admin/notify', async req => {
+  const b = await body(req);
+  const out = {};
+  for (const k of ['contact', 'registration']) {
+    const list = splitEmails(Array.isArray(b[k]) ? b[k].join(',') : b[k]).slice(0, 20);
+    const bad = list.find(e => !EMAIL_RE.test(e));
+    if (bad) return fail(`כתובת מייל לא תקינה: ${bad}`);
+    out[k] = list;
+  }
+  await (await store('site')).setJSON('notify', out);
+  return json(out);
 }, true);
 
 // Admin – contact messages
